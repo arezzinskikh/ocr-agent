@@ -37,7 +37,7 @@ case "$GIT_PROVIDER" in
   gitlab) NAME="gitlab-$GL_REF"; SUBJECT="project_path:${REPO}:ref_type:branch:ref:${GL_REF}"; ISSUER="https://gitlab.com" ;;
   *) echo "GIT_PROVIDER must be github or gitlab"; exit 1 ;;
 esac
-if ! [ -n "$(az ad app federated-credential list --id "$OBJ_ID" --query "[?name=='$NAME'].name" -o tsv)" ]; then
+if [ -z "$(az ad app federated-credential list --id "$OBJ_ID" --query "[?name=='$NAME'].name" -o tsv)" ]; then
   az ad app federated-credential create --id "$OBJ_ID" --parameters "{\"name\":\"$NAME\",\"issuer\":\"$ISSUER\",\"subject\":\"$SUBJECT\",\"audiences\":[\"api://AzureADTokenExchange\"]}" >/dev/null
 fi
 
