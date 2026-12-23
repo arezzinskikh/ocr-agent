@@ -134,7 +134,13 @@ def test_one_keys_rate_limit_does_not_affect_another_key(api_client, monkeypatch
     assert _upload(api_client, key_b).status_code == 200
 
 
-def test_openapi_schema_documents_both_endpoints(api_client):
+def test_openapi_schema_documents_public_endpoints(api_client):
     spec = api_client.get("/openapi.json").json()
-    assert set(spec["paths"]) == {"/v1/documents", "/v1/documents/{document_id}"}
+    # exact set on purpose: a new public route must be added here consciously
+    assert set(spec["paths"]) == {
+        "/v1/documents", "/v1/documents/{document_id}",
+        "/v1/documents/{document_id}/extract",
+        "/v1/doc-types", "/v1/doc-types/{doc_type}",
+        "/v1/demo/extract", "/v1/demo/extract-stream", "/v1/demo/warm",
+    }
     assert api_client.get("/docs").status_code == 200
