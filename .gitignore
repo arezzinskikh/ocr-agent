@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.cache/
+.library/
+.data/
+.uploads/
+.knowledge/
+.venv/
+.pytest_cache/
+.env
+.pw
+.DS_Store

@@ -1,0 +1,311 @@
+{
+  "id": "invoice",
+  "name": "חשבונית / קבלה",
+  "name_en": "Invoice / receipt",
+  "domain": "accounting",
+  "status": "beta",
+  "version": 1,
+  "description": "חשבונית מס, חשבונית מס קבלה, קבלה, חשבונית זיכוי וחשבון עסקה — פרטי ספק ולקוח, סכומים, מע״מ ושורות פריט.",
+  "role": "accountant",
+  "hints": "Israeli invoices: the supplier's details are usually in the header; the customer follows 'לכבוד'. The tax id is printed after 'עוסק מורשה', 'ע.מ.', 'ח.פ.' or 'ח\"פ'. 'סה\"כ לפני מע\"מ' / 'סכום חייב במע\"מ' is the subtotal, 'מע\"מ' is the VAT amount, 'סה\"כ לתשלום' / 'סה\"כ כולל מע\"מ' is the total. Do not confuse the invoice number with the allocation number ('מספר הקצאה') or a purchase-order number.",
+  "fields": [
+    {
+      "name": "document_kind",
+      "type": "enum",
+      "label": "סוג מסמך",
+      "required": true,
+      "description": "Kind of accounting document as printed in its title.",
+      "values": {
+        "tax_invoice": [
+          "חשבונית מס",
+          "tax invoice"
+        ],
+        "tax_invoice_receipt": [
+          "חשבונית מס קבלה",
+          "חשבונית מס/קבלה",
+          "חשבונית מס-קבלה",
+          "tax invoice receipt"
+        ],
+        "receipt": [
+          "קבלה",
+          "receipt"
+        ],
+        "credit_note": [
+          "חשבונית זיכוי",
+          "זיכוי",
+          "credit note"
+        ],
+        "proforma": [
+          "חשבון עסקה",
+          "חשבונית עסקה",
+          "פרופורמה",
+          "proforma"
+        ]
+      }
+    },
+    {
+      "name": "invoice_number",
+      "type": "string",
+      "label": "מספר מסמך",
+      "required": true,
+      "description": "The document's own serial number."
+    },
+    {
+      "name": "issue_date",
+      "type": "date",
+      "label": "תאריך הוצאה",
+      "required": true,
+      "description": "Issue date of the document, as printed."
+    },
+    {
+      "name": "due_date",
+      "type": "date",
+      "label": "תאריך פירעון",
+      "description": "Payment due date, if printed."
+    },
+    {
+      "name": "supplier_name",
+      "type": "string",
+      "label": "שם הספק",
+      "required": true,
+      "description": "Name of the business that issued the document."
+    },
+    {
+      "name": "supplier_tax_id",
+      "type": "id_il",
+      "label": "ח.פ. / עוסק מורשה של הספק",
+      "required": true,
+      "description": "The issuer's company number or authorized-dealer number."
+    },
+    {
+      "name": "customer_name",
+      "type": "string",
+      "label": "שם הלקוח",
+      "description": "Name of the customer, usually after 'לכבוד'."
+    },
+    {
+      "name": "customer_tax_id",
+      "type": "id_il",
+      "label": "ח.פ. / ת.ז. של הלקוח",
+      "description": "The customer's company or id number (ע.מ./ת.ז./ח.פ.), if printed. NOT the customer reference number next to 'מספרכם'; leave null if it is all zeros or missing."
+    },
+    {
+      "name": "subtotal",
+      "type": "money",
+      "label": "סה״כ לפני מע״מ",
+      "required": true,
+      "description": "Total before VAT."
+    },
+    {
+      "name": "vat_amount",
+      "type": "money",
+      "label": "מע״מ",
+      "required": true,
+      "description": "VAT amount in currency (not the percentage)."
+    },
+    {
+      "name": "total",
+      "type": "money",
+      "label": "סה״כ לתשלום",
+      "required": true,
+      "description": "Grand total including VAT."
+    },
+    {
+      "name": "allocation_number",
+      "type": "string",
+      "label": "מספר הקצאה",
+      "description": "Tax Authority allocation number ('מספר הקצאה'), if printed."
+    },
+    {
+      "name": "document_copy",
+      "type": "string",
+      "label": "העתק / מקור",
+      "description": "העתק / מקור",
+      "anchor_only": true
+    },
+    {
+      "name": "issue_time",
+      "type": "string",
+      "label": "שעת הוצאה",
+      "description": "שעת הוצאה",
+      "anchor_only": true
+    },
+    {
+      "name": "supplier_address",
+      "type": "string",
+      "label": "כתובת הספק",
+      "description": "כתובת הספק",
+      "anchor_only": true
+    },
+    {
+      "name": "customer_number",
+      "type": "string",
+      "label": "מספר לקוח (מספרכם)",
+      "description": "מספר לקוח (מספרכם)",
+      "anchor_only": true
+    },
+    {
+      "name": "customer_address",
+      "type": "string",
+      "label": "כתובת הלקוח",
+      "description": "כתובת הלקוח",
+      "anchor_only": true
+    },
+    {
+      "name": "customer_phone",
+      "type": "string",
+      "label": "טלפון הלקוח",
+      "description": "טלפון הלקוח",
+      "anchor_only": true
+    },
+    {
+      "name": "discount_amount",
+      "type": "money",
+      "label": "הנחה",
+      "description": "הנחה",
+      "anchor_only": true
+    },
+    {
+      "name": "vat_rate",
+      "type": "number",
+      "label": "שיעור מע״מ (%)",
+      "description": "שיעור מע״מ (%)",
+      "anchor_only": true
+    },
+    {
+      "name": "line_items",
+      "type": "array",
+      "label": "שורות פריט",
+      "description": "The invoice's line items, one object per row of the items table.",
+      "items": [
+        {
+          "name": "description",
+          "type": "string",
+          "label": "תיאור",
+          "description": "Item description."
+        },
+        {
+          "name": "quantity",
+          "type": "number",
+          "label": "כמות",
+          "description": "Quantity."
+        },
+        {
+          "name": "unit_price",
+          "type": "money",
+          "label": "מחיר ליחידה",
+          "description": "Unit price."
+        },
+        {
+          "name": "total",
+          "type": "money",
+          "label": "סה״כ שורה",
+          "description": "Row total."
+        }
+      ]
+    },
+    {
+      "name": "payments",
+      "type": "array",
+      "label": "פרטי תשלום",
+      "description": "Payment rows of a receipt",
+      "anchor_only": true,
+      "items": [
+        {
+          "name": "method",
+          "type": "string",
+          "label": "סוג תשלום",
+          "description": "סוג תשלום"
+        },
+        {
+          "name": "voucher_no",
+          "type": "string",
+          "label": "מספר שובר",
+          "description": "מספר שובר"
+        },
+        {
+          "name": "due_date",
+          "type": "date",
+          "label": "תאריך פירעון",
+          "description": "תאריך פירעון"
+        },
+        {
+          "name": "amount",
+          "type": "money",
+          "label": "סכום",
+          "description": "סכום"
+        }
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "rule": "il_id_checksum",
+      "field": "supplier_tax_id",
+      "severity": "error"
+    },
+    {
+      "rule": "il_id_checksum",
+      "field": "customer_tax_id",
+      "severity": "warning"
+    },
+    {
+      "rule": "sum_equals",
+      "terms": [
+        "subtotal",
+        "vat_amount"
+      ],
+      "equals": "total",
+      "tolerance": 0.5,
+      "severity": "error"
+    },
+    {
+      "rule": "vat_consistency",
+      "net": "subtotal",
+      "vat": "vat_amount",
+      "total": "total",
+      "date": "issue_date",
+      "severity": "error",
+      "rates": [
+        {
+          "from": "2013-06-01",
+          "rate": 0.18
+        },
+        {
+          "from": "2015-10-01",
+          "rate": 0.17
+        },
+        {
+          "from": "2025-01-01",
+          "rate": 0.18
+        }
+      ]
+    },
+    {
+      "rule": "line_items_sum",
+      "items": "line_items",
+      "item_total": "total",
+      "equals": "subtotal",
+      "severity": "error"
+    },
+    {
+      "rule": "date_range",
+      "field": "issue_date",
+      "not_future": true,
+      "severity": "error"
+    },
+    {
+      "rule": "date_order",
+      "before": "issue_date",
+      "after": "due_date",
+      "severity": "warning"
+    },
+    {
+      "rule": "line_items_sum",
+      "items": "payments",
+      "item_total": "amount",
+      "equals": "total",
+      "severity": "warning"
+    }
+  ]
+}

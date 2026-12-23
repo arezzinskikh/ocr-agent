@@ -1,0 +1,78 @@
+# Merge to main -> tests -> (manual approval on the "production" environment) -> deploy to Azure.
+name: deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+
+  deploy:
+    needs: ci
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    environment: production          # add yourself under Settings -> Environments -> Required reviewers
+    permissions:
+      id-token: write                # OIDC: no stored Azure secret
+      contents: read
+    env:
+      RG: ${{ vars.AZURE_RESOURCE_GROUP }}
+      LOCATION: ${{ vars.AZURE_LOCATION }}
+      BUDGET: ${{ vars.BUDGET_EMAILS || '[]' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Infrastructure (registry, storage, environment, budget)
+        id: infra
+        run: |
+          out=$(az deployment group create -g "$RG" -n "infra-$GITHUB_RUN_ID" -f deploy/main.bicep \
+            -p deployApps=false location="$LOCATION" budgetContacts="$BUDGET" \
+            --query properties.outputs -o json)
+          echo "acr=$(echo "$out" | jq -r .acrName.value)" >> "$GITHUB_OUTPUT"
+
+      - name: Build images in Azure Container Registry
+        run: |
+          ACR=${{ steps.infra.outputs.acr }}
+          az acr import -n "$ACR" --source docker.io/library/redis:7-alpine -t redis:7-alpine --force
+          az acr build -r "$ACR" -t "ocr-core:$GITHUB_SHA"   -f Dockerfile .
+          az acr build -r "$ACR" -t "ocr-ollama:$GITHUB_SHA" deploy/ollama
+
+      - name: Preview of the changes
+        run: |
+          az deployment group what-if -g "$RG" -f deploy/main.bicep \
+            -p deployApps=true imageTag="$GITHUB_SHA" location="$LOCATION" budgetContacts="$BUDGET" --no-pretty-print >/dev/null
+
+      - name: Deploy the apps
+        id: apps
+        run: |
+          out=$(az deployment group create -g "$RG" -n "apps-$GITHUB_RUN_ID" -f deploy/main.bicep \
+            -p deployApps=true imageTag="$GITHUB_SHA" location="$LOCATION" budgetContacts="$BUDGET" \
+            --query properties.outputs -o json)
+          echo "url=$(echo "$out" | jq -r .siteUrl.value)" >> "$GITHUB_OUTPUT"
+
+      - name: Smoke test (does not call the model, so it costs nothing)
+        run: |
+          URL=${{ steps.apps.outputs.url }}
+          for _ in $(seq 1 40); do curl -fsS "$URL/healthz" >/dev/null 2>&1 && break; sleep 5; done
+          curl -fsS "$URL/healthz"
+          curl -fsS "$URL/" | grep "<html" >/dev/null
+          curl -fsS "$URL/en/" | grep "<html" >/dev/null
+          test "$(curl -s -o /dev/null -w '%{http_code}' "$URL/docs")" = 404
+          test "$(curl -s -o /dev/null -w '%{http_code}' "$URL/v1/doc-types")" = 404
+          echo "### Deployed ${GITHUB_SHA::7}" >> "$GITHUB_STEP_SUMMARY"
+          echo "$URL" >> "$GITHUB_STEP_SUMMARY"

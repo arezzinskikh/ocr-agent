@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.cache/
+.library/
+.data/
+.uploads/
+.knowledge/
+.git/
+.venv/
+samples/
+tests/
+.env

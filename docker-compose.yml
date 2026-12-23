@@ -1,0 +1,105 @@
+x-app: &app
+  build: .
+  environment:
+    # Ollama keeps running natively on the host (Docker on macOS has no GPU access, so running
+    # the vision/answer models inside a container would be far slower). host.docker.internal
+    # resolves to the host machine from inside a container.
+    - OLLAMA_HOST=http://host.docker.internal:11434
+    - OLLAMA_MAX_CONCURRENCY=2   # shared cap on concurrent /api/ask generations across all api replicas
+    - REDIS_URL=redis://redis:6379/0
+    - OCR_DB_PATH=/app/.data/app.db
+    - OCR_UPLOADS_DIR=/app/.uploads
+  extra_hosts:
+    # host.docker.internal is built into Docker Desktop (macOS/Windows); on Linux this mapping is
+    # what makes the same hostname resolve to the host.
+    - "host.docker.internal:host-gateway"
+  volumes:
+    # .data (SQLite, WAL mode) and .uploads are named volumes, NOT host bind mounts: on Docker
+    # Desktop for Mac/Windows, a host bind mount is served over virtiofs/osxfs, whose file
+    # locking does not reliably support SQLite's WAL mode across *separate containers* — under
+    # concurrent writers from different api/worker replicas this produced real "database is
+    # locked" errors in testing. A named volume is a real filesystem inside the Docker VM and
+    # does not have that problem. .knowledge stays a bind mount (rare, human-driven writes; low
+    # contention, and handy to inspect/edit from the host).
+    - ocr_data:/app/.data
+    - ocr_uploads:/app/.uploads
+    - ./.knowledge:/app/.knowledge
+    # read-only: lets the one-time migration (ocr_app/storage.py) import any pre-existing
+    # .library/*.json documents from before this container setup existed; harmless/no-op if
+    # the directory doesn't exist on the host.
+    - ./.library:/app/.library:ro
+  depends_on:
+    redis:
+      condition: service_healthy
+  restart: unless-stopped
+
+services:
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  # Stateless request handlers: accept uploads/questions, enqueue OCR jobs, relay progress and
+  # answers. Scale with `docker compose up -d --scale api=3` — nginx fans requests out across
+  # however many are running.
+  api:
+    <<: *app
+
+  # Does the actual OCR work (tesseract/magick/gs + calls to Ollama), pulled from the Redis queue.
+  # Scale this independently of `api` for more OCR throughput: `--scale worker=4`.
+  worker:
+    <<: *app
+    command: ["python3", "worker.py"]
+    depends_on:
+      redis:
+        condition: service_healthy
+
+  # Public REST API (api_server.py) — separate from the internal UI server above: requires an
+  # X-API-Key, documented with OpenAPI/Swagger at /docs. Shares the same OCR engine, queue, and
+  # SQLite-backed document/API-key storage as `api`/`worker`. Scale with `--scale public-api=3`.
+  public-api:
+    <<: *app
+    command: ["uvicorn", "api_server:app", "--host", "0.0.0.0", "--port", "8000"]
+    environment:
+      # Public trial endpoint for the marketing site. OFF unless DEMO_ENABLED=1 (see README).
+      # TRUST_PROXY=1 is correct here because nginx always overwrites X-Forwarded-For.
+      - DEMO_ENABLED=${DEMO_ENABLED:-0}
+      - TRUST_PROXY=1
+      - DEMO_PER_IP_HOUR=${DEMO_PER_IP_HOUR:-6}   # 0 = no limit
+      - DEMO_DAILY_CAP=${DEMO_DAILY_CAP:-300}     # 0 = no limit
+      - OLLAMA_HOST=http://host.docker.internal:11434
+      - OLLAMA_MAX_CONCURRENCY=2
+      - REDIS_URL=redis://redis:6379/0
+      - OCR_DB_PATH=/app/.data/app.db
+      - OCR_UPLOADS_DIR=/app/.uploads
+    depends_on:
+      redis:
+        condition: service_healthy
+
+  # Load balancer in front of however many `api`/`public-api` replicas are running. The internal
+  # UI is on http://localhost:8765; the public API is on http://localhost:8766 (with its own
+  # /docs Swagger UI).
+  nginx:
+    image: nginx:1.27-alpine
+    ports:
+      - "8765:80"
+      - "8766:8080"
+      - "8767:8081"   # marketing site + /v1/demo/
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./site/dist:/site-src:ro
+    # The site files are copied inside the container and made world-readable first: on the host they are
+    # often 600/700 (editors, sync tools, Claude), and nginx's worker is not the owner => 403 Forbidden.
+    command: ["sh", "-c", "mkdir -p /usr/share/nginx/site && cp -R /site-src/. /usr/share/nginx/site/ && chmod -R a+rX /usr/share/nginx/site && exec nginx -g 'daemon off;'"]
+    depends_on:
+      - api
+      - public-api
+    restart: unless-stopped
+
+volumes:
+  ocr_data:
+  ocr_uploads:

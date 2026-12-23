@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="{{lang}}" dir="{{dir}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{meta.title}}</title>
+<meta name="description" content="{{meta.description}}">
+<meta property="og:title" content="{{meta.title}}">
+<meta property="og:description" content="{{meta.description}}">
+<meta property="og:type" content="website">
+{{@hreflang}}
+<link rel="stylesheet" href="{{base}}styles.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-tick" viewBox="0 0 16 16"><path d="M3 8.5l3.2 3.2L13 4.8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-cross" viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+  <symbol id="i-mark" viewBox="0 0 32 32"><rect x="2" y="2" width="28" height="28" rx="6" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M8.5 16.5l5 5L23.5 10.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+
+<a class="skip" href="#main">{{nav.skip}}</a>
+
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="#top" aria-label="{{brand}}"><svg class="brand-mark" aria-hidden="true"><use href="#i-mark"/></svg><span>{{brand}}</span></a>
+    <nav aria-label="{{nav.label}}">
+      <a href="#how">{{nav.how}}</a>
+      <a href="#try">{{nav.try}}</a>
+      <a href="#solutions">{{nav.solutions}}</a>
+      <a href="#deploy">{{nav.deploy}}</a>
+      <a href="#dev">{{nav.dev}}</a>
+      <a href="#contact">{{nav.contact}}</a>
+    </nav>
+    <div class="top-end">
+      <a class="lang" href="{{other_href}}" hreflang="{{other_lang}}" lang="{{other_lang}}">{{other_label}}</a>
+      <a class="btn btn-solid btn-sm" href="#try">{{nav.cta}}</a>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+<section class="hero" id="top">
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <h1>{{hero.h1}}</h1>
+      <p class="lead">{{hero.sub}}</p>
+      <div class="actions">
+        <a class="btn btn-solid" href="#try">{{hero.cta1}}</a>
+        <a class="btn btn-line" href="#contact">{{hero.cta2}}</a>
+      </div>
+    </div>
+
+    <figure class="art" aria-label="{{hero.art_label}}">
+      <div class="sheet" lang="he" dir="rtl">
+        <div class="sheet-head">
+          <div class="co">
+            <strong>חברת דוגמה בע״מ</strong>
+            <span>רחוב הדוגמה 1, תל אביב</span>
+            <span>ח.פ. <span class="mk">123456782</span><svg class="tick" aria-hidden="true"><use href="#i-tick"/></svg></span>
+          </div>
+          <div class="no">
+            <strong>חשבונית מס מספר <span class="mk">4521</span></strong>
+            <span>תאריך: 12/11/2026</span>
+          </div>
+        </div>
+        <p class="cust">לכבוד: לקוח לדוגמה בע״מ</p>
+        <div class="lines">
+          <div class="lh"><span>תיאור</span><span>כמות</span><span>מחיר</span><span>סה״כ</span></div>
+          <div class="lr"><span>שירותי ייעוץ</span><span>10</span><span>100.00</span><span>1,000.00</span></div>
+        </div>
+        <dl class="sums">
+          <div><dt>סה״כ לפני מע״מ:</dt><dd>1,000.00</dd></div>
+          <div><dt>מע״מ 18%:</dt><dd><span class="mk">180.00</span><svg class="tick" aria-hidden="true"><use href="#i-tick"/></svg></dd></div>
+          <div class="sum-total"><dt>סה״כ לתשלום:</dt><dd><span class="flag">1,280.00</span></dd></div>
+        </dl>
+      </div>
+
+      <div class="card" lang="{{lang}}" dir="{{dir}}">
+        <p class="card-t">{{art.card_title}}</p>
+        <ul>
+          <li class="ok"><svg aria-hidden="true"><use href="#i-tick"/></svg><span><b>{{art.c1_name}}</b>{{art.c1_text}}</span></li>
+          <li class="ok"><svg aria-hidden="true"><use href="#i-tick"/></svg><span><b>{{art.c2_name}}</b>{{art.c2_text}}</span></li>
+          <li class="bad"><svg aria-hidden="true"><use href="#i-cross"/></svg><span><b>{{art.c3_name}}</b>{{art.c3_text}}</span></li>
+        </ul>
+        <p class="stamp">{{art.verdict}}</p>
+      </div>
+      <figcaption>{{hero.caption}}</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="block" aria-labelledby="h-points">
+  <div class="wrap">
+    <h2 id="h-points">{{points.title}}</h2>
+    <div class="points">{{@points}}</div>
+  </div>
+</section>
+
+<section class="block block-tint" id="how" aria-labelledby="h-how">
+  <div class="wrap">
+    <h2 id="h-how">{{how.title}}</h2>
+    <ol class="steps">{{@steps}}</ol>
+  </div>
+</section>
+
+<section class="block" id="try" aria-labelledby="h-try">
+  <div class="wrap">
+    <h2 id="h-try">{{try.title}}</h2>
+    <p class="intro">{{try.intro}}</p>
+
+    <div class="try" id="demo">
+      <form class="try-form" id="try-form" novalidate>
+        <div class="drop" id="drop" tabindex="0" role="button" aria-describedby="drop-hint">
+          <p class="drop-t">{{try.drop}}</p>
+          <p class="drop-or">{{try.or}}</p>
+          <label class="btn btn-line btn-sm" for="file">{{try.browse}}</label>
+          <input id="file" name="file" type="file" accept=".png,.jpg,.jpeg,.pdf,image/png,image/jpeg,application/pdf" class="sr">
+          <p class="drop-hint" id="drop-hint">{{try.hint}}</p>
+          <p class="drop-file" id="drop-file" hidden></p>
+        </div>
+        <div class="try-side">
+          <label class="field" for="doc_type"><span>{{try.type_label}}</span>
+            <select id="doc_type" name="doc_type">
+              <option value="invoice">{{try.t_invoice}}</option>
+              <option value="payslip">{{try.t_payslip}}</option>
+            </select>
+          </label>
+          <button class="btn btn-solid" type="submit" id="analyze" disabled>{{try.analyze}}</button>
+          <button class="btn btn-line" type="button" id="sample">{{try.sample}}</button>
+          <p class="note">{{try.privacy}}</p>
+        </div>
+      </form>
+
+      <p class="status" id="status" role="status" aria-live="polite" hidden></p>
+      <div class="progress" id="progress" hidden>
+        <div class="progress-head"><span id="progress-stage"></span><span id="progress-pct">0%</span></div>
+        <div class="progress-track" role="progressbar" id="progress-bar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="progress-fill"></span></div>
+        <p class="progress-eta" id="progress-eta"></p>
+      </div>
+      <p class="error" id="error" role="alert" hidden></p>
+
+      <div class="result" id="result" hidden aria-live="polite">
+        <div class="verdict" id="verdict"></div>
+        <div class="result-grid">
+          <div class="doc-pane">
+            <h3>{{try.doc_title}}</h3>
+            <div class="doc-frame" id="doc-frame"></div>
+            <p class="note" id="page-note" hidden></p>
+          </div>
+          <div class="data-pane">
+            <h3>{{try.fields}}</h3>
+            <table class="fields" id="fields"></table>
+            <div id="items-wrap" hidden>
+              <h3>{{try.items}}</h3>
+              <div class="scroll"><table class="items" id="items"></table></div>
+            </div>
+            <div id="pay-wrap" hidden>
+              <h3>{{try.payments}}</h3>
+              <div class="scroll"><table class="items" id="pay"></table></div>
+            </div>
+            <div id="why-wrap" hidden>
+              <h3>{{try.reasons}}</h3>
+              <ul class="why" id="why"></ul>
+            </div>
+            <div id="checks-wrap" hidden>
+              <h3>{{try.checks}}</h3>
+              <ul class="why" id="checks"></ul>
+            </div>
+            <div class="json-bar">
+              <button class="btn btn-line btn-sm" type="button" id="json-toggle" aria-expanded="false" aria-controls="json">{{try.show_json}}</button>
+              <button class="btn btn-line btn-sm" type="button" id="json-copy">{{try.copy_json}}</button>
+              <span class="note" id="secs"></span>
+            </div>
+            <pre class="json" id="json" hidden dir="ltr"></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="block block-tint" id="solutions" aria-labelledby="h-sol">
+  <div class="wrap">
+    <h2 id="h-sol">{{solutions.title}}</h2>
+    <p class="intro">{{solutions.intro}}</p>
+    <div class="ledger" role="table" aria-label="{{solutions.title}}">
+      <div class="lg-row lg-head" role="row"><span role="columnheader">{{solutions.col_domain}}</span><span role="columnheader">{{solutions.col_docs}}</span><span role="columnheader">{{solutions.col_status}}</span></div>
+      {{@solutions}}
+    </div>
+    <p class="intro-note">{{solutions.note}}</p>
+  </div>
+</section>
+
+<section class="block" id="deploy" aria-labelledby="h-dep">
+  <div class="wrap">
+    <h2 id="h-dep">{{deploy.title}}</h2>
+    <p class="intro">{{deploy.intro}}</p>
+    <div class="dep">
+      <div class="dep-col"><h3>{{deploy.saas.t}}</h3><ul>{{@saas}}</ul></div>
+      <div class="dep-col"><h3>{{deploy.onprem.t}}</h3><ul>{{@onprem}}</ul></div>
+    </div>
+  </div>
+</section>
+
+<section class="block block-tint" id="dev" aria-labelledby="h-dev">
+  <div class="wrap dev">
+    <div>
+      <h2 id="h-dev">{{dev.title}}</h2>
+      <p class="intro">{{dev.text}}</p>
+      <p class="docs-link" id="docs-link" hidden><a class="btn btn-line btn-sm" id="docs-a" href="#">{{dev.docs}}</a></p>
+    </div>
+    <figure class="code" dir="ltr">
+      <figcaption>{{dev.code_label}}</figcaption>
+<pre>curl https://YOUR-HOST/v1/documents \
+  -H "X-API-Key: $KEY" \
+  -F "file=@invoice.png" \
+  -F "doc_type=invoice"
+
+{
+  "extraction": {
+    "values": {
+      "invoice_number": "4521",
+      "issue_date": "2026-11-12",
+      "subtotal": 1000.0,
+      "vat_amount": 180.0,
+      "total": 1180.0
+    },
+    "validation": { "passed": true, "issues": [] },
+    "needs_review": false
+  }
+}</pre>
+    </figure>
+  </div>
+</section>
+
+<section class="contact" id="contact" aria-labelledby="h-con">
+  <div class="wrap contact-in">
+    <div>
+      <h2 id="h-con">{{contact.title}}</h2>
+      <p class="intro">{{contact.text}}</p>
+      <a class="btn btn-light" id="mail" href="mailto:{{contact_email}}?subject={{contact.subject_q}}&amp;body={{contact.body_q}}">{{contact.cta}}</a>
+    </div>
+    <ol class="pilot">{{@pilot}}</ol>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <span>{{footer.rights}}</span>
+    <span>{{footer.demo}}</span>
+    <a class="lang" href="{{other_href}}" hreflang="{{other_lang}}" lang="{{other_lang}}">{{other_label}}</a>
+  </div>
+</footer>
+
+{{@ui}}
+<script src="{{base}}config.js"></script>
+<script src="{{base}}app.js" defer></script>
+</body>
+</html>

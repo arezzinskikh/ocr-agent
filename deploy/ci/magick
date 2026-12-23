@@ -1,0 +1,6 @@
+#!/bin/sh
+# ImageMagick 6 (Ubuntu/Debian packages) has no "magick" command; same shim as the Dockerfile.
+case "$1" in
+  identify|convert|mogrify|compare|composite|montage) cmd="$1"; shift; exec "$cmd" "$@" ;;
+  *) exec convert "$@" ;;
+esac

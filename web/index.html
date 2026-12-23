@@ -1,0 +1,1251 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>OCR רב-לשוני</title>
+    <style>
+      :root {
+        --bg: #f6f5f1;
+        --card: #fff;
+        --ink: #1d1d1b;
+        --mute: #6b6a65;
+        --line: #e2e0d9;
+        --acc: #1f5eff;
+        --acc-ink: #fff;
+        --ok: #12805c;
+        --warn: #b25e09;
+        --bad: #c0322b;
+        --tess: #e6f3ee;
+        --vlm: #fdf0dc;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) {
+          --bg: #141413;
+          --card: #1e1e1c;
+          --ink: #ecebe6;
+          --mute: #9a988f;
+          --line: #33322f;
+          --acc: #6e93ff;
+          --acc-ink: #0b0b0a;
+          --ok: #4cc79b;
+          --warn: #e8a24a;
+          --bad: #ff7d73;
+          --tess: #1b2d27;
+          --vlm: #33281a;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+      }
+      .wrap {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 24px 16px 64px;
+      }
+      h1 {
+        font-size: 22px;
+        margin: 0 0 4px;
+      }
+      .sub {
+        color: var(--mute);
+        margin: 0 0 20px;
+        font-size: 14px;
+      }
+      .card {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 16px;
+      }
+      .status {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-bottom: 16px;
+      }
+      .pill {
+        font-size: 13px;
+        padding: 3px 10px;
+        border-radius: 99px;
+        border: 1px solid var(--line);
+        background: var(--card);
+      }
+      .pill.ok {
+        color: var(--ok);
+      }
+      .pill.bad {
+        color: var(--bad);
+      }
+      #drop {
+        border: 2px dashed var(--line);
+        border-radius: 12px;
+        padding: 36px 16px;
+        text-align: center;
+        cursor: pointer;
+        background: var(--card);
+        transition: 0.15s;
+      }
+      #drop.over {
+        border-color: var(--acc);
+        background: color-mix(in srgb, var(--acc) 8%, var(--card));
+      }
+      #drop b {
+        display: block;
+        font-size: 18px;
+        margin-bottom: 4px;
+      }
+      #drop span {
+        color: var(--mute);
+        font-size: 14px;
+      }
+      .opts {
+        display: flex;
+        gap: 16px;
+        flex-wrap: wrap;
+        align-items: end;
+        margin: 16px 0;
+      }
+      label {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        font-size: 13px;
+        color: var(--mute);
+      }
+      select,
+      input[type="text"] {
+        font: inherit;
+        padding: 7px 10px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--card);
+        color: var(--ink);
+        min-width: 150px;
+      }
+      input[type="range"] {
+        width: 160px;
+      }
+      button {
+        font: inherit;
+        cursor: pointer;
+        border: 1px solid var(--line);
+        background: var(--card);
+        color: var(--ink);
+        padding: 7px 14px;
+        border-radius: 8px;
+      }
+      button.primary {
+        background: var(--acc);
+        color: var(--acc-ink);
+        border-color: var(--acc);
+      }
+      button:disabled {
+        opacity: 0.5;
+        cursor: default;
+      }
+      .job {
+        margin-top: 16px;
+      }
+      .job-h {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-bottom: 12px;
+      }
+      .job-h h2 {
+        font-size: 16px;
+        margin: 0;
+        word-break: break-all;
+      }
+      .meta {
+        color: var(--mute);
+        font-size: 13px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+      }
+      @media (max-width: 760px) {
+        .grid {
+          grid-template-columns: 1fr;
+        }
+      }
+      .grid img {
+        width: 100%;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: #fff;
+      }
+      .prev {
+        max-height: 72vh;
+        overflow: auto;
+        position: relative;
+      }
+      .lines {
+        max-height: 72vh;
+      }
+      .imgwrap {
+        position: relative;
+        line-height: 0;
+      }
+      .imgwrap img {
+        display: block;
+      }
+      .bb {
+        position: absolute;
+        border: 1px solid transparent;
+        border-radius: 2px;
+        cursor: pointer;
+        transition: background 0.12s;
+      }
+      .bb:hover {
+        border-color: color-mix(in srgb, var(--acc) 60%, transparent);
+      }
+      .bb.active {
+        background: color-mix(in srgb, #ffd60a 38%, transparent);
+        border-color: #e0a800;
+        box-shadow: 0 0 0 2px color-mix(in srgb, #ffd60a 45%, transparent);
+      }
+      .ln {
+        cursor: pointer;
+      }
+      .ln.active {
+        outline: 2px solid var(--acc);
+        outline-offset: -2px;
+      }
+      .qa h2 {
+        font-size: 16px;
+        margin: 0 0 10px;
+      }
+      .docs {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        margin-bottom: 12px;
+        max-height: 180px;
+        overflow: auto;
+      }
+      .doc {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        padding: 4px 8px;
+        border-radius: 8px;
+        font-size: 14px;
+      }
+      .doc:hover {
+        background: var(--bg);
+      }
+      .doc label {
+        flex-direction: row;
+        align-items: center;
+        gap: 8px;
+        color: var(--ink);
+        font-size: 14px;
+        flex: 1;
+        min-width: 0;
+      }
+      .doc .nm {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .doc .x {
+        border: 0;
+        background: none;
+        color: var(--mute);
+        padding: 2px 8px;
+        font-size: 18px;
+        line-height: 1;
+      }
+      .doc .x:hover {
+        color: var(--bad);
+      }
+      .askrow {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .askrow input {
+        flex: 1;
+        min-width: 220px;
+        font: inherit;
+        padding: 10px 12px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--card);
+        color: var(--ink);
+      }
+      .ans {
+        margin-top: 14px;
+      }
+      .ans .a {
+        white-space: pre-wrap;
+        line-height: 1.7;
+        unicode-bidi: plaintext;
+      }
+      .ans .a sup {
+        color: var(--acc);
+        cursor: pointer;
+        font-weight: 600;
+      }
+      .src {
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 8px 10px;
+        margin-top: 8px;
+        font-size: 13px;
+      }
+      .src b {
+        color: var(--mute);
+        font-weight: 500;
+      }
+      .src pre {
+        margin: 6px 0 0;
+        white-space: pre-wrap;
+        font: inherit;
+        unicode-bidi: plaintext;
+      }
+      .src.flash {
+        outline: 2px solid #e0a800;
+      }
+      mark {
+        background: color-mix(in srgb, #ffd60a 55%, transparent);
+        color: inherit;
+        border-radius: 2px;
+      }
+      .note {
+        color: var(--mute);
+        font-size: 13px;
+        margin: 8px 0 0;
+      }
+      .rolebar {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        align-items: end;
+        margin-top: 12px;
+      }
+      .chips {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+        margin-top: 10px;
+      }
+      .chip {
+        font-size: 13px;
+        padding: 4px 12px;
+        border-radius: 99px;
+      }
+      .kb {
+        margin-top: 12px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 8px 12px;
+      }
+      .kb summary {
+        cursor: pointer;
+        font-size: 14px;
+      }
+      .kbi {
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+        font-size: 13px;
+        padding: 3px 0;
+      }
+      .kbi .x {
+        border: 0;
+        background: none;
+        color: var(--mute);
+        cursor: pointer;
+        font-size: 16px;
+      }
+      .kbi .x:hover {
+        color: var(--bad);
+      }
+      .kb textarea {
+        width: 100%;
+        min-height: 80px;
+        font: inherit;
+        padding: 8px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--card);
+        color: var(--ink);
+        margin-top: 6px;
+      }
+      .kb .row {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-top: 6px;
+      }
+      .kb input[type="text"] {
+        flex: 1;
+        min-width: 160px;
+      }
+      .ans .a sup.k {
+        color: var(--ok);
+      }
+      .src.k {
+        border-color: color-mix(in srgb, var(--ok) 40%, var(--line));
+      }
+      .pdfnote {
+        padding: 24px;
+        text-align: center;
+        color: var(--mute);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+      }
+      .lines {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        overflow: auto;
+      }
+      .ln {
+        padding: 6px 10px;
+        border-radius: 8px;
+        display: flex;
+        gap: 10px;
+        align-items: baseline;
+        justify-content: space-between;
+      }
+      .ln.tesseract {
+        background: var(--tess);
+      }
+      .ln.vlm {
+        background: var(--vlm);
+      }
+      .ln .t {
+        unicode-bidi: plaintext;
+        text-align: start;
+        flex: 1;
+        white-space: pre-wrap;
+        word-break: break-word;
+      }
+      .badge {
+        font-size: 11px;
+        color: var(--mute);
+        white-space: nowrap;
+      }
+      .pg {
+        font-size: 13px;
+        color: var(--mute);
+        margin: 12px 0 6px;
+      }
+      .pb {
+        margin: 4px 0 2px;
+        height: 10px;
+        border-radius: 99px;
+        background: var(--line);
+        overflow: hidden;
+      }
+      .pb > i {
+        display: block;
+        height: 100%;
+        width: 0;
+        background: var(--acc);
+        border-radius: 99px;
+        transition: width 0.25s;
+      }
+      .pb.ind > i {
+        width: 35%;
+        animation: ind 1.1s ease-in-out infinite alternate;
+      }
+      @keyframes ind {
+        from {
+          margin-inline-start: 0;
+        }
+        to {
+          margin-inline-start: 65%;
+        }
+      }
+      .pbt {
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+        font-size: 13px;
+        color: var(--mute);
+        flex-wrap: wrap;
+      }
+      .err {
+        color: var(--bad);
+      }
+      .spin {
+        display: inline-block;
+        width: 14px;
+        height: 14px;
+        border: 2px solid var(--line);
+        border-top-color: var(--acc);
+        border-radius: 50%;
+        animation: s 0.8s linear infinite;
+        vertical-align: -2px;
+        margin-inline-end: 6px;
+      }
+      @keyframes s {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <h1>OCR רב-לשוני</h1>
+      <p class="sub">
+        עברית, אנגלית ועוד — Tesseract משולב עם מודל ראייה מקומי של Ollama. הכל
+        רץ על המחשב שלך.
+      </p>
+      <div class="status" id="status"></div>
+      <div id="drop" tabindex="0">
+        <b>גרור קבצים לכאן או לחץ לבחירה</b
+        ><span>PNG, JPG, TIFF, WEBP, PDF — עד 50MB לקובץ</span>
+        <input id="file" type="file" multiple accept="image/*,.pdf" hidden />
+      </div>
+      <div class="card opts" style="margin-top: 16px">
+        <label
+          >מצב<select id="mode">
+            <option value="balanced" selected>
+              מאוזן — מודל ראייה רק לשורות מעורבות
+            </option>
+            <option value="fast">מהיר — Tesseract בלבד</option>
+            <option value="accurate">
+              מדויק — גם שורות בביטחון נמוך (איטי)
+            </option>
+          </select></label
+        >
+        <label>מודל ראייה<select id="model"></select></label>
+        <label
+          >שפות Tesseract<input
+            id="langs"
+            type="text"
+            value="heb+eng"
+            dir="ltr"
+        /></label>
+        <label
+          >סף ביטחון: <span id="cv">80</span
+          ><input id="conf" type="range" min="0" max="100" value="80"
+        /></label>
+        <span class="meta"
+          >הסף משפיע רק במצב "מדויק". במצב "מאוזן" רק שורות עם כתבים מעורבים
+          (עברית+אנגלית/רוסית) עוברות למודל.</span
+        >
+      </div>
+      <div class="card qa" style="margin-top: 16px">
+        <h2>מסמכים ושאלות</h2>
+        <div id="docs" class="docs"></div>
+        <div class="askrow">
+          <input
+            id="q"
+            type="text"
+            placeholder="שאל שאלה על המסמכים המסומנים, למשל: מה הסכום הכולל בהצעת המחיר?"
+            autocomplete="off"
+          />
+          <button class="primary" id="ask">שאל</button
+          ><button id="srch">חפש בטקסט</button>
+        </div>
+        <label style="margin-top: 10px; max-width: 260px"
+          >מודל לתשובות<select id="amodel"></select
+        ></label>
+        <div class="rolebar">
+          <label>תפקיד<select id="role"></select></label
+          ><span class="meta" id="roledesc"></span>
+        </div>
+        <div class="chips" id="skills"></div>
+        <details class="kb" id="kbbox">
+          <summary>
+            מאגר ידע של התפקיד <span class="meta" id="kbcount"></span>
+          </summary>
+          <div id="kblist"></div>
+          <div class="row">
+            <input
+              id="kbtitle"
+              type="text"
+              placeholder="כותרת (למשל: הסכם שכר מינימום 2026)"
+            />
+          </div>
+          <textarea
+            id="kbtext"
+            placeholder="הדבק כאן טקסט רקע לתפקיד: חוק, חוזר, נוהל או רשימת בדיקה"
+          ></textarea>
+          <div class="row">
+            <button id="kbadd">הוסף טקסט</button
+            ><button id="kbdocs">הוסף את המסמכים המסומנים מהספרייה</button>
+          </div>
+          <p class="note">
+            החומר מוצג בתשובות כידע רקע [K1] ואינו נחשב עובדה על המסמך. חומר
+            שהוספת נשמר רק במחשב שלך.
+          </p>
+        </details>
+        <div id="ans" class="ans"></div>
+      </div>
+      <div id="jobs"></div>
+    </div>
+    <script>
+      const $ = (s) => document.querySelector(s);
+      const esc = (s) =>
+        s.replace(
+          /[&<>"]/g,
+          (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])
+        );
+      async function status() {
+        const st = $("#status");
+        try {
+          const s = await (await fetch("/api/status")).json();
+          st.innerHTML = `<span class="pill ${
+            s.ollama ? "ok" : "bad"
+          }">Ollama: ${
+            s.ollama ? "מחובר" : "לא זמין"
+          }</span><span class="pill">Tesseract: ${
+            s.tesseract_langs.join(", ") || "—"
+          }</span>`;
+          $("#model").innerHTML = (s.models.length ? s.models : ["qwen3.5:4b"])
+            .map((m) => `<option>${esc(m)}</option>`)
+            .join("");
+          $("#amodel").innerHTML = $("#model").innerHTML;
+          const pref = s.models.includes("qwen3.5:4b")
+            ? "qwen3.5:4b"
+            : s.models.find((m) => m.startsWith("qwen3.5"));
+          if (pref) $("#model").value = pref;
+          $("#amodel").value = s.models.includes("qwen3.5:9b")
+            ? "qwen3.5:9b"
+            : pref; // answers: the larger model is clearly better in Hebrew  // 4b is the most accurate on mixed Hebrew/Latin lines
+        } catch {
+          st.innerHTML = '<span class="pill bad">השרת לא מגיב</span>';
+        }
+      }
+      $("#conf").oninput = (e) => ($("#cv").textContent = e.target.value);
+      const drop = $("#drop"),
+        inp = $("#file");
+      drop.onclick = () => inp.click();
+      drop.onkeydown = (e) => {
+        if (e.key === "Enter" || e.key === " ") inp.click();
+      };
+      inp.onchange = () => {
+        handle([...inp.files]);
+        inp.value = "";
+      };
+      ["dragover", "dragenter"].forEach((ev) =>
+        drop.addEventListener(ev, (e) => {
+          e.preventDefault();
+          drop.classList.add("over");
+        })
+      );
+      ["dragleave", "drop"].forEach((ev) =>
+        drop.addEventListener(ev, (e) => {
+          e.preventDefault();
+          drop.classList.remove("over");
+        })
+      );
+      drop.addEventListener("drop", (e) => handle([...e.dataTransfer.files]));
+      let queue = Promise.resolve();
+      function handle(files) {
+        files.forEach((f) => {
+          const el = document.createElement("div");
+          el.className = "card job";
+          $("#jobs").prepend(el);
+          el.innerHTML = `<div class="job-h"><h2>${esc(
+            f.name
+          )}</h2><span class="meta"><span class="spin"></span>ממתין בתור…</span></div>`;
+          queue = queue.then(() => run(f, el));
+        });
+      }
+      async function run(f, el) {
+        const meta = el.querySelector(".meta");
+        meta.parentElement.insertAdjacentHTML(
+          "afterend",
+          '<div class="pb ind" style="width:100%;flex-basis:100%"><i></i></div><div class="pbt" style="width:100%;flex-basis:100%"><span class="st"></span><span class="pct"></span></div>'
+        );
+        const bar = el.querySelector(".pb"),
+          fill = bar.firstElementChild,
+          st = el.querySelector(".st"),
+          pct = el.querySelector(".pct");
+        const t0 = Date.now();
+        let frac = 0,
+          label = "מעלה קובץ…";
+        const tick = setInterval(() => {
+          pct.textContent =
+            Math.round(frac * 100) +
+            "% · " +
+            Math.round((Date.now() - t0) / 1000) +
+            " שנ׳";
+        }, 500);
+        const set = (fr, txt) => {
+          frac = Math.max(frac, fr);
+          label = txt;
+          bar.classList.remove("ind");
+          fill.style.width = frac * 100 + "%";
+          st.textContent = txt;
+          pct.textContent =
+            Math.round(frac * 100) +
+            "% · " +
+            Math.round((Date.now() - t0) / 1000) +
+            " שנ׳";
+        };
+        meta.innerHTML = '<span class="spin"></span>מפענח…';
+        st.textContent = label;
+        const q = new URLSearchParams({
+          model: $("#model").value,
+          langs: $("#langs").value,
+          conf: $("#conf").value,
+          mode: $("#mode").value,
+        });
+        try {
+          const r = await fetch("/api/ocr?" + q, {
+            method: "POST",
+            headers: { "X-Filename": encodeURIComponent(f.name) },
+            body: f,
+          });
+          if (!r.ok || !r.body) {
+            const d = await r.json();
+            throw new Error(d.error || r.status);
+          }
+          const rd = r.body.getReader(),
+            dec = new TextDecoder();
+          let buf = "",
+            result = null;
+          while (true) {
+            const { value, done } = await rd.read();
+            if (done) break;
+            buf += dec.decode(value, { stream: true });
+            let i;
+            while ((i = buf.indexOf("\n")) >= 0) {
+              const ev = JSON.parse(buf.slice(0, i));
+              buf = buf.slice(i + 1);
+              const P = ev.pages || 1,
+                span = 0.8 / P,
+                base = 0.2 + (0.8 * ((ev.page || 1) - 1)) / P;
+              if (ev.event === "rendering_pdf") set(0.02, "ממיר PDF לתמונות…");
+              else if (ev.event === "start")
+                set(0.05, P > 1 ? `נמצאו ${P} עמודים` : "מתחיל…");
+              else if (ev.event === "analyzing")
+                set(
+                  0.05 + (0.15 * ev.done) / P,
+                  `מנתח פריסה (Tesseract): ${ev.done}/${P} עמודים`
+                );
+              else if (ev.event === "page_start")
+                set(base, `עמוד ${ev.page}/${P} · מתחיל`);
+              else if (ev.event === "lines_found")
+                set(base, `עמוד ${ev.page}/${P} · ${ev.total} שורות`);
+              else if (ev.event === "line_done")
+                set(
+                  base + (span * ev.done) / Math.max(ev.total, 1),
+                  `עמוד ${ev.page}/${P} · שורה ${ev.done}/${ev.total} (${
+                    ev.source.startsWith("vlm") ? "מודל ראייה" : "Tesseract"
+                  })`
+                );
+              else if (ev.event === "error") throw new Error(ev.error);
+              else if (ev.event === "done") result = ev.result;
+            }
+          }
+          clearInterval(tick);
+          if (!result) throw new Error("החיבור נותק לפני סיום");
+          render(el, f, result);
+          loadDocs(result.doc_id);
+        } catch (e) {
+          clearInterval(tick);
+          el.innerHTML = `<div class="job-h"><h2>${esc(
+            f.name
+          )}</h2></div><p class="err">שגיאה: ${esc(e.message)}</p>`;
+        }
+      }
+
+      // Keep the preview in step with the text list: the line at the top of the text pane is
+      // highlighted on the page and the preview scrolls to it; clicking a box on the page jumps back.
+      function syncScroll(el) {
+        const prev = el.querySelector(".prev"),
+          txt = el.querySelector(".lines");
+        const lines = [...txt.querySelectorAll(".ln")];
+        if (!lines.length || !prev.querySelector(".bb")) return;
+        const bb = (p, k) =>
+          prev.querySelector(`.bb[data-p="${p}"][data-k="${k}"]`);
+        let cur = null,
+          lock = 0;
+        function activate(ln, follow = true) {
+          if (cur === ln) return;
+          if (cur) {
+            cur.classList.remove("active");
+            const o = bb(cur.dataset.p, cur.dataset.k);
+            o && o.classList.remove("active");
+          }
+          cur = ln;
+          ln.classList.add("active");
+          const b = bb(ln.dataset.p, ln.dataset.k);
+          if (!b) return;
+          b.classList.add("active");
+          if (follow) {
+            const pr = prev.getBoundingClientRect(),
+              br = b.getBoundingClientRect();
+            prev.scrollTop += br.top - pr.top - pr.height * 0.35;
+          } // keep the line ~1/3 from the top
+        }
+        let raf = 0;
+        txt.addEventListener(
+          "scroll",
+          () => {
+            if (lock && Date.now() < lock) return;
+            cancelAnimationFrame(raf);
+            raf = requestAnimationFrame(() => {
+              const top = txt.getBoundingClientRect().top + 6;
+              const first =
+                lines.find((l) => l.getBoundingClientRect().bottom > top) ||
+                lines[lines.length - 1];
+              activate(first);
+            });
+          },
+          { passive: true }
+        );
+        txt.addEventListener("click", (e) => {
+          const l = e.target.closest(".ln");
+          if (l) activate(l);
+        });
+        prev.addEventListener("click", (e) => {
+          const b = e.target.closest(".bb");
+          if (!b) return;
+          const l = lines.find(
+            (x) => x.dataset.p === b.dataset.p && x.dataset.k === b.dataset.k
+          );
+          if (!l) return;
+          lock = Date.now() + 400; // ignore the scroll event our own jump will cause
+          activate(l, false);
+          txt.scrollTop +=
+            l.getBoundingClientRect().top - txt.getBoundingClientRect().top - 6;
+        });
+        activate(lines[0]);
+      }
+      function render(el, f, d) {
+        const isImg = f.type.startsWith("image/");
+        const url = isImg ? URL.createObjectURL(f) : null;
+        const all = d.pages.map((p) => p.text).join("\n\n");
+        const clean = { ...d, pages: d.pages.map(({ preview, ...r }) => r) };
+        const nv = d.pages
+            .flatMap((p) => p.lines)
+            .filter((l) => l.source !== "tesseract").length,
+          nl = d.pages.flatMap((p) => p.lines).length;
+        el.innerHTML = `<div class="job-h"><div><h2>${esc(
+          d.filename
+        )}</h2><span class="meta">${
+          d.pages.length
+        } עמודים · ${nl} שורות (${nv} עברו למודל ראייה) · ${
+          d.cached ? "מהמטמון (הקובץ כבר פוענח בעבר)" : d.seconds + " שנ׳"
+        }</span></div>
+   <div><button data-a="copy">העתק טקסט</button> <button data-a="txt">הורד TXT</button> <button data-a="json">הורד JSON</button></div></div>
+   <div class="grid"><div class="prev">${
+     d.pages
+       .map((p) => {
+         const src = isImg ? url : p.preview;
+         return src
+           ? `<div class="pgbox">${
+               d.pages.length > 1 ? `<div class="pg">עמוד ${p.page}</div>` : ""
+             }<div class="imgwrap"><img src="${src}" alt="עמוד ${
+               p.page
+             }">${p.lines
+               .map((l, k) => {
+                 const [x0, y0, x1, y1] = l.bbox;
+                 return `<i class="bb" data-p="${
+                   p.page
+                 }" data-k="${k}" style="left:${(100 * x0) / p.w}%;top:${
+                   (100 * y0) / p.h
+                 }%;width:${(100 * (x1 - x0)) / p.w}%;height:${
+                   (100 * (y1 - y0)) / p.h
+                 }%"></i>`;
+               })
+               .join("")}</div></div>`
+           : "";
+       })
+       .join("") || '<div class="pdfnote">אין תצוגה מקדימה</div>'
+   }</div>
+   <div class="lines">${d.pages
+     .map(
+       (p) =>
+         `${d.pages.length > 1 ? `<div class="pg">עמוד ${p.page}</div>` : ""}` +
+         p.lines
+           .map(
+             (l, k) =>
+               `<div class="ln ${
+                 l.source.startsWith("vlm") ? "vlm" : "tesseract"
+               }" data-p="${
+                 p.page
+               }" data-k="${k}"><span class="t" dir="auto">${esc(
+                 l.text
+               )}</span><span class="badge">${
+                 l.source.startsWith("vlm") ? "מודל ראייה" : "Tesseract"
+               } · ${l.conf}</span></div>`
+           )
+           .join("")
+     )
+     .join("")}</div></div>`;
+        syncScroll(el);
+        const dl = (n, t, m) => {
+          const a = document.createElement("a");
+          a.href = URL.createObjectURL(new Blob([t], { type: m }));
+          a.download = n;
+          a.click();
+        };
+        const base = d.filename.replace(/\.[^.]+$/, "");
+        el.querySelector("[data-a=copy]").onclick = (e) => {
+          navigator.clipboard.writeText(all);
+          e.target.textContent = "הועתק ✓";
+        };
+        el.querySelector("[data-a=txt]").onclick = () =>
+          dl(base + ".txt", all, "text/plain;charset=utf-8");
+        el.querySelector("[data-a=json]").onclick = () =>
+          dl(
+            base + ".json",
+            JSON.stringify(clean, null, 2),
+            "application/json"
+          );
+      }
+      if (location.protocol === "file:") {
+        document
+          .querySelector(".wrap")
+          .insertAdjacentHTML(
+            "afterbegin",
+            '<div class="card err" style="margin-bottom:16px">הדף נפתח כקובץ מקומי (file://) ולכן אין לו גישה לשרת. הפעל <code dir="ltr">python3 server.py</code> ופתח את <a href="http://127.0.0.1:8765" dir="ltr">http://127.0.0.1:8765</a></div>'
+          );
+      }
+
+      // ---------- document library + questions ----------
+      let DOCS = [],
+        SEL = new Set(),
+        SEEN = new Set();
+      async function loadDocs(newId) {
+        try {
+          DOCS = (await (await fetch("/api/docs")).json()).docs;
+        } catch {
+          DOCS = [];
+        }
+        DOCS.forEach((d) => {
+          if (!SEEN.has(d.id)) {
+            SEEN.add(d.id);
+            SEL.add(d.id);
+          }
+        });
+        if (newId) SEL.add(newId);
+        const el = $("#docs");
+        el.innerHTML = DOCS.length
+          ? DOCS.map(
+              (d) =>
+                `<div class="doc"><label><input type="checkbox" data-id="${
+                  d.id
+                }" ${SEL.has(d.id) ? "checked" : ""}><span class="nm">${esc(
+                  d.filename
+                )}</span><span class="meta">${d.pages} עמ׳ · ${
+                  d.chars
+                } תווים</span></label><button class="x" data-del="${
+                  d.id
+                }" title="הסר מהספרייה">×</button></div>`
+            ).join("")
+          : '<div class="meta">עדיין אין מסמכים. העלה קבצים והם יתווספו לכאן אוטומטית; אפשר להעלות כמה בבת אחת.</div>';
+      }
+      $("#docs").addEventListener("change", (e) => {
+        const id = e.target.dataset.id;
+        if (id) e.target.checked ? SEL.add(id) : SEL.delete(id);
+      });
+      $("#docs").addEventListener("click", async (e) => {
+        const id = e.target.dataset.del;
+        if (!id) return;
+        await fetch("/api/docs/" + id, { method: "DELETE" });
+        SEL.delete(id);
+        loadDocs();
+      });
+      const terms = (q) => {
+        const t = new Set();
+        q.split(/[\s,.;:!?"'()]+/)
+          .filter((w) => w.length >= 3)
+          .forEach((w) => {
+            t.add(w);
+            if (w.length > 3 && /^[הבלומשכ]/.test(w)) t.add(w.slice(1));
+          });
+        return [...t];
+      };
+      const hl = (txt, q) => {
+        const ts = terms(q);
+        if (!ts.length) return esc(txt);
+        const rx = new RegExp(
+          "(" +
+            ts.map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|") +
+            ")",
+          "gi"
+        );
+        return esc(txt).replace(rx, "<mark>$1</mark>");
+      };
+      function setBusy(b) {
+        $("#ask").disabled = b;
+        $("#srch").disabled = b;
+      }
+      function selected() {
+        return [...SEL].filter((id) => DOCS.some((d) => d.id === id));
+      }
+      function guard() {
+        const ids = selected();
+        if (!$("#q").value.trim()) return null;
+        if (!ids.length) {
+          $("#ans").innerHTML = '<p class="err">לא סומן אף מסמך.</p>';
+          return null;
+        }
+        return ids;
+      }
+      $("#srch").onclick = async () => {
+        const ids = guard();
+        if (!ids) return;
+        const q = $("#q").value.trim();
+        setBusy(true);
+        try {
+          const r = await (
+            await fetch("/api/search", {
+              method: "POST",
+              body: JSON.stringify({ query: q, doc_ids: ids }),
+            })
+          ).json();
+          $("#ans").innerHTML = r.results.length
+            ? r.results
+                .map(
+                  (x) =>
+                    `<div class="src"><b>${esc(x.doc)} · עמוד ${
+                      x.page
+                    }</b><pre>${hl(x.text, q)}</pre></div>`
+                )
+                .join("")
+            : '<p class="note">לא נמצאו תוצאות.</p>';
+        } catch (e) {
+          $("#ans").innerHTML = `<p class="err">${esc(e.message)}</p>`;
+        } finally {
+          setBusy(false);
+        }
+      };
+      $("#ask").onclick = async () => {
+        const ids = guard();
+        if (!ids) return;
+        const q = $("#q").value.trim();
+        setBusy(true);
+        const ans = $("#ans");
+        ans.innerHTML =
+          '<div class="a"><span class="spin"></span>חושב…</div><div class="srcs"></div>';
+        const A = ans.querySelector(".a"),
+          S = ans.querySelector(".srcs");
+        let text = "",
+          srcs = [];
+        const paint = () => {
+          A.innerHTML = esc(text)
+            .replace(
+              /\[K(\d+)\]/g,
+              (m, n) => `<sup class="k" data-k="${n}">[K${n}]</sup>`
+            )
+            .replace(/\[(\d+)\]/g, (m, n) => `<sup data-n="${n}">[${n}]</sup>`);
+        };
+        try {
+          const r = await fetch("/api/ask", {
+            method: "POST",
+            body: JSON.stringify({
+              question: q,
+              doc_ids: ids,
+              model: $("#amodel").value,
+              role: rid(),
+            }),
+          });
+          if (!r.ok) {
+            throw new Error((await r.json()).error || r.status);
+          }
+          const rd = r.body.getReader(),
+            dec = new TextDecoder();
+          let buf = "";
+          while (true) {
+            const { value, done } = await rd.read();
+            if (done) break;
+            buf += dec.decode(value, { stream: true });
+            let i;
+            while ((i = buf.indexOf("\n")) >= 0) {
+              const ev = JSON.parse(buf.slice(0, i));
+              buf = buf.slice(i + 1);
+              if (ev.event === "sources") {
+                srcs = ev.sources;
+                A.innerHTML = '<span class="spin"></span>כותב תשובה…';
+                S.innerHTML =
+                  `<p class="note">${
+                    ev.mode === "full"
+                      ? `כל תוכן ${ev.docs} המסמכים נשלח למודל`
+                      : `נבחרו ${srcs.length} הקטעים הרלוונטיים ביותר מתוך ${ev.docs} מסמכים`
+                  }. מקורות:</p>` +
+                  srcs
+                    .map(
+                      (s) =>
+                        `<details class="src" id="src${s.n}"><summary><b>[${
+                          s.n
+                        }] ${esc(s.doc)} · עמוד ${
+                          s.page
+                        }</b></summary><pre>${hl(s.text, q)}</pre></details>`
+                    )
+                    .join("") +
+                  (ev.knowledge && ev.knowledge.length
+                    ? `<p class="note">ידע מקצועי (${esc(
+                        ev.role || ""
+                      )}):</p>` +
+                      ev.knowledge
+                        .map(
+                          (k) =>
+                            `<details class="src k" id="ksrc${
+                              k.n
+                            }"><summary><b>[K${k.n}] ${esc(
+                              k.src
+                            )}</b></summary><pre>${esc(k.text)}</pre></details>`
+                        )
+                        .join("")
+                    : "");
+              } else if (ev.event === "token") {
+                text += ev.text;
+                paint();
+              } else if (ev.event === "error") throw new Error(ev.error);
+            }
+          }
+          paint();
+        } catch (e) {
+          A.innerHTML = `<span class="err">שגיאה: ${esc(e.message)}</span>`;
+        } finally {
+          setBusy(false);
+        }
+      };
+      $("#ans").addEventListener("click", (e) => {
+        const n = e.target.dataset.n || e.target.dataset.k;
+        if (!n) return;
+        const d = document.getElementById(
+          (e.target.dataset.k ? "ksrc" : "src") + n
+        );
+        if (d) {
+          d.open = true;
+          d.scrollIntoView({ block: "center", behavior: "smooth" });
+          d.classList.add("flash");
+          setTimeout(() => d.classList.remove("flash"), 1400);
+        }
+      });
+      $("#q").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") $("#ask").click();
+      });
+
+      // ---------- professional roles ----------
+      let ROLES = [];
+      const rid = () => $("#role").value || "general";
+      async function loadRoles() {
+        try {
+          ROLES = (await (await fetch("/api/roles")).json()).roles;
+        } catch {
+          ROLES = [];
+        }
+        $("#role").innerHTML = ROLES.map(
+          (r) => `<option value="${r.id}">${esc(r.name)}</option>`
+        ).join("");
+        let saved = "general";
+        try {
+          saved = localStorage.getItem("role") || "general";
+        } catch {}
+        if (ROLES.some((r) => r.id === saved)) $("#role").value = saved;
+        roleChanged();
+      }
+      function roleChanged() {
+        const r = ROLES.find((x) => x.id === rid());
+        try {
+          localStorage.setItem("role", rid());
+        } catch {}
+        $("#roledesc").textContent = r ? r.description : "";
+        $("#skills").innerHTML = (r ? r.skills : [])
+          .map(
+            (s) =>
+              `<button class="chip" data-p="${esc(s.prompt)}" title="${esc(
+                s.prompt
+              )}">${esc(s.title)}</button>`
+          )
+          .join("");
+        loadKb();
+      }
+      async function loadKb() {
+        let items = [];
+        try {
+          items = (await (await fetch(`/api/roles/${rid()}/knowledge`)).json())
+            .items;
+        } catch {}
+        $("#kbcount").textContent = items.length
+          ? `(${items.length} פריטים)`
+          : "(ריק)";
+        $("#kblist").innerHTML =
+          items
+            .map(
+              (i) =>
+                `<div class="kbi"><span>${esc(i.title)} <span class="meta">${
+                  i.kind === "seed" ? "מובנה" : "נוסף על ידך"
+                } · ${i.chars} תווים</span></span>${
+                  i.kind === "added"
+                    ? `<button class="x" data-kdel="${esc(
+                        i.id
+                      )}" title="הסר">×</button>`
+                    : ""
+                }</div>`
+            )
+            .join("") || '<p class="note">אין חומר ידע לתפקיד הזה עדיין.</p>';
+      }
+      $("#role").onchange = roleChanged;
+      $("#skills").addEventListener("click", (e) => {
+        const p = e.target.dataset.p;
+        if (!p) return;
+        $("#q").value = p;
+        $("#ask").click();
+      });
+      $("#kblist").addEventListener("click", async (e) => {
+        const id = e.target.dataset.kdel;
+        if (!id) return;
+        await fetch(`/api/roles/${rid()}/knowledge/${encodeURIComponent(id)}`, {
+          method: "DELETE",
+        });
+        loadKb();
+      });
+      async function kbPost(body) {
+        const r = await fetch(`/api/roles/${rid()}/knowledge`, {
+          method: "POST",
+          body: JSON.stringify(body),
+        });
+        const d = await r.json();
+        if (!r.ok) throw new Error(d.error || r.status);
+        return d;
+      }
+      $("#kbadd").onclick = async () => {
+        try {
+          await kbPost({
+            title: $("#kbtitle").value,
+            text: $("#kbtext").value,
+          });
+          $("#kbtitle").value = "";
+          $("#kbtext").value = "";
+          loadKb();
+        } catch (e) {
+          alert(e.message);
+        }
+      };
+      $("#kbdocs").onclick = async () => {
+        const ids = selected();
+        if (!ids.length) {
+          alert("לא סומן אף מסמך בספרייה");
+          return;
+        }
+        try {
+          for (const id of ids) await kbPost({ doc_id: id });
+          loadKb();
+        } catch (e) {
+          alert(e.message);
+        }
+      };
+      status().then(loadDocs);
+      loadRoles();
+    </script>
+  </body>
+</html>

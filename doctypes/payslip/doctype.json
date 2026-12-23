@@ -1,0 +1,120 @@
+{
+  "id": "payslip",
+  "name": "תלוש שכר",
+  "name_en": "Payslip",
+  "domain": "payroll",
+  "status": "alpha",
+  "version": 1,
+  "description": "תלוש שכר חודשי — מעסיק ועובד, ברוטו, ניכויים, נטו והפרשות.",
+  "role": "payroll",
+  "hints": "Payslips are tables; columns may be read in the wrong order by OCR, so be careful to pair each label with the number on its own row. 'שכר ברוטו' is gross, 'סה\"כ ניכויים' is total deductions, 'נטו לתשלום' / 'שכר נטו' is net pay. Employer pension and severance contributions ('הפרשות מעסיק') are not deductions from the employee.",
+  "fields": [
+    {
+      "name": "employee_name",
+      "type": "string",
+      "label": "שם העובד",
+      "required": true,
+      "description": "Employee full name."
+    },
+    {
+      "name": "employee_id",
+      "type": "id_il",
+      "label": "ת.ז. העובד",
+      "required": true,
+      "description": "Employee Israeli id number."
+    },
+    {
+      "name": "employer_name",
+      "type": "string",
+      "label": "שם המעסיק",
+      "required": true,
+      "description": "Employer name."
+    },
+    {
+      "name": "employer_tax_id",
+      "type": "id_il",
+      "label": "ח.פ. המעסיק",
+      "description": "Employer company number or file number."
+    },
+    {
+      "name": "period",
+      "type": "period",
+      "label": "חודש שכר",
+      "required": true,
+      "description": "Pay period (month and year), as printed."
+    },
+    {
+      "name": "gross_salary",
+      "type": "money",
+      "label": "שכר ברוטו",
+      "required": true,
+      "description": "Total gross pay."
+    },
+    {
+      "name": "income_tax",
+      "type": "money",
+      "label": "מס הכנסה",
+      "description": "Income tax deducted."
+    },
+    {
+      "name": "national_insurance",
+      "type": "money",
+      "label": "ביטוח לאומי",
+      "description": "National insurance deducted."
+    },
+    {
+      "name": "health_tax",
+      "type": "money",
+      "label": "מס בריאות",
+      "description": "Health tax deducted."
+    },
+    {
+      "name": "employee_pension",
+      "type": "money",
+      "label": "פנסיה - עובד",
+      "description": "Employee pension contribution."
+    },
+    {
+      "name": "total_deductions",
+      "type": "money",
+      "label": "סה״כ ניכויים",
+      "required": true,
+      "description": "Total deductions."
+    },
+    {
+      "name": "net_salary",
+      "type": "money",
+      "label": "שכר נטו",
+      "required": true,
+      "description": "Net pay."
+    },
+    {
+      "name": "employer_pension",
+      "type": "money",
+      "label": "פנסיה - מעסיק",
+      "description": "Employer pension contribution."
+    },
+    {
+      "name": "employer_severance",
+      "type": "money",
+      "label": "פיצויים - מעסיק",
+      "description": "Employer severance contribution."
+    }
+  ],
+  "rules": [
+    { "rule": "il_id_checksum", "field": "employee_id", "severity": "error" },
+    {
+      "rule": "il_id_checksum",
+      "field": "employer_tax_id",
+      "severity": "warning"
+    },
+    {
+      "rule": "sum_equals",
+      "terms": ["net_salary", "total_deductions"],
+      "equals": "gross_salary",
+      "tolerance": 1.0,
+      "tolerance_pct": 0.005,
+      "severity": "warning"
+    }
+  ]
+}

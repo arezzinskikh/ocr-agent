@@ -1,0 +1,67 @@
+# GitLab: merge request -> tests + checks (no Azure, no cost); main -> tests -> manual "deploy" job.
+# Variables to set (Settings -> CI/CD -> Variables): AZURE_CLIENT_ID, AZURE_TENANT_ID, AZURE_SUBSCRIPTION_ID,
+# AZURE_RESOURCE_GROUP, AZURE_LOCATION, optionally BUDGET_EMAILS. Created by deploy/bootstrap.sh (GIT_PROVIDER=gitlab).
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+stages: [test, deploy]
+
+tests:
+  stage: test
+  image: ubuntu:24.04
+  timeout: 25m
+  variables:
+    DEBIAN_FRONTEND: noninteractive
+    PLAYWRIGHT_BROWSERS_PATH: $CI_PROJECT_DIR/.pw
+    PIP_CACHE_DIR: $CI_PROJECT_DIR/.pip
+  cache:
+    key: pip
+    paths: [.pip]
+  script:
+    - apt-get update && apt-get install -y --no-install-recommends python3 python3-pip python3-venv git ca-certificates tesseract-ocr tesseract-ocr-heb tesseract-ocr-eng ghostscript imagemagick redis-server nginx
+    - install -m 0755 deploy/ci/magick /usr/local/bin/magick
+    - python3 -m venv /opt/venv && . /opt/venv/bin/activate
+    - pip install -r requirements-dev.txt playwright
+    - python -m playwright install --with-deps chromium
+    - python site/build.py && git diff --exit-code -- site/dist
+    - python -m pytest -q -p no:cacheprovider
+
+infra:
+  stage: test
+  image: mcr.microsoft.com/azure-cli:latest
+  script:
+    - az bicep install
+    - az bicep build --file deploy/main.bicep --stdout > /dev/null
+    - az bicep lint --file deploy/main.bicep
+
+deploy:
+  stage: deploy
+  image: mcr.microsoft.com/azure-cli:latest
+  needs: [tests, infra]
+  when: manual                       # a person presses the button after merging
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      when: manual
+  resource_group: production         # one deploy at a time
+  id_tokens:
+    AZURE_ID_TOKEN:
+      aud: api://AzureADTokenExchange
+  timeout: 45m
+  script:
+    - apk add --no-cache jq curl
+    - az login --service-principal -u "$AZURE_CLIENT_ID" -t "$AZURE_TENANT_ID" --federated-token "$AZURE_ID_TOKEN" --allow-no-subscriptions
+    - az account set --subscription "$AZURE_SUBSCRIPTION_ID"
+    - export BUDGET="${BUDGET_EMAILS:-[]}"
+    - out=$(az deployment group create -g "$AZURE_RESOURCE_GROUP" -n "infra-$CI_PIPELINE_ID" -f deploy/main.bicep -p deployApps=false location="$AZURE_LOCATION" budgetContacts="$BUDGET" --query properties.outputs -o json)
+    - ACR=$(echo "$out" | jq -r .acrName.value)
+    - az acr import -n "$ACR" --source docker.io/library/redis:7-alpine -t redis:7-alpine --force
+    - az acr build -r "$ACR" -t "ocr-core:$CI_COMMIT_SHA" -f Dockerfile .
+    - az acr build -r "$ACR" -t "ocr-ollama:$CI_COMMIT_SHA" deploy/ollama
+    - out=$(az deployment group create -g "$AZURE_RESOURCE_GROUP" -n "apps-$CI_PIPELINE_ID" -f deploy/main.bicep -p deployApps=true imageTag="$CI_COMMIT_SHA" location="$AZURE_LOCATION" budgetContacts="$BUDGET" --query properties.outputs -o json)
+    - URL=$(echo "$out" | jq -r .siteUrl.value)
+    - for _ in $(seq 1 40); do curl -fsS "$URL/healthz" >/dev/null 2>&1 && break; sleep 5; done
+    - curl -fsS "$URL/healthz" && curl -fsS "$URL/" | grep "<html" >/dev/null
+    - test "$(curl -s -o /dev/null -w '%{http_code}' "$URL/docs")" = 404
+    - echo "Deployed $URL"

@@ -1,0 +1,322 @@
+{
+  "lang": "en",
+  "dir": "ltr",
+  "other_lang": "he",
+  "other_label": "עברית",
+  "other_href": "../",
+  "meta": {
+    "title": "Siman, data extraction from Hebrew documents",
+    "description": "Read invoices, payslips and other Hebrew documents, extract structured fields and check them against business rules. As a managed service or inside your own network."
+  },
+  "brand": "Siman",
+  "nav": {
+    "how": "How it works",
+    "solutions": "Solutions",
+    "deploy": "Deployment",
+    "try": "Try it",
+    "dev": "Developers",
+    "contact": "Contact",
+    "cta": "Try a document",
+    "label": "Main navigation",
+    "skip": "Skip to content"
+  },
+  "hero": {
+    "h1": "Reads Hebrew documents and returns data you can check",
+    "sub": "Siman turns invoices, payslips and other documents into structured fields. Every value is marked where it was read and checked against business rules. When something is off, a person gets the document together with the reason.",
+    "cta1": "Try a document",
+    "cta2": "Request a pilot",
+    "caption": "A fictional sample document. This is what an exception looks like: the total does not equal subtotal plus VAT.",
+    "art_label": "Sample invoice with field markings and one exception"
+  },
+  "art": {
+    "tag_number": "Document no.",
+    "tag_taxid": "Supplier tax ID",
+    "tag_total": "Total",
+    "card_title": "Check result",
+    "c1_name": "Supplier tax ID",
+    "c1_text": "Check digit is valid",
+    "c2_name": "VAT",
+    "c2_text": "18% for the invoice date",
+    "c3_name": "Total",
+    "c3_text": "1,000.00 + 180.00 is not 1,280.00",
+    "verdict": "Needs human review"
+  },
+  "points": {
+    "title": "What is different",
+    "items": [
+      {
+        "t": "Every field has a source",
+        "p": "Each value links to the line and position in the document it was read from, so a reviewer can verify it at a glance."
+      },
+      {
+        "t": "Business rules built in",
+        "p": "Totals against subtotal and VAT, the VAT rate for the invoice date, and the check digit of company and ID numbers. A misread digit gets caught here."
+      },
+      {
+        "t": "People only see exceptions",
+        "p": "A document with a missing field, a value not found in the text or a failed rule is flagged for review, with the exact reason."
+      },
+      {
+        "t": "Hebrew, English and numbers on one line",
+        "p": "The engine is built for mixed lines and right-to-left reading order, where general-purpose OCR tends to slip."
+      }
+    ]
+  },
+  "how": {
+    "title": "How it works",
+    "steps": [
+      {
+        "t": "Upload",
+        "p": "An image or a PDF, through the API or the web interface."
+      },
+      {
+        "t": "Read",
+        "p": "Text recognition in Hebrew and English. Hard lines and mixed-script lines are read again by a vision model."
+      },
+      {
+        "t": "Extract",
+        "p": "A language model copies each field as written. Fixed code converts it to a number, a date or an identifier."
+      },
+      {
+        "t": "Verify",
+        "p": "Every value must appear in the document text and pass the rules for that document type."
+      },
+      {
+        "t": "Deliver",
+        "p": "JSON with the values, each field's source, the check results and the reasons for human review."
+      }
+    ]
+  },
+  "solutions": {
+    "title": "Solutions by domain",
+    "intro": "Each document type is defined as a pack of fields and checks. A new domain is added without changing the engine.",
+    "st": {
+      "available": "Available to try",
+      "alpha": "Alpha",
+      "planned": "Planned with design partners"
+    },
+    "col_domain": "Domain",
+    "col_docs": "Document types",
+    "col_status": "Status",
+    "items": [
+      {
+        "n": "Accounting",
+        "d": "Tax invoices, receipts, credit notes",
+        "s": "available"
+      },
+      {
+        "n": "Payroll",
+        "d": "Payslips",
+        "s": "alpha"
+      },
+      {
+        "n": "Legal",
+        "d": "Contracts, powers of attorney, pleadings",
+        "s": "planned"
+      },
+      {
+        "n": "Tax",
+        "d": "Assessments, withholding certificates, VAT reports",
+        "s": "planned"
+      },
+      {
+        "n": "Construction",
+        "d": "Permits, bills of quantities, progress invoices",
+        "s": "planned"
+      },
+      {
+        "n": "Architecture and engineering",
+        "d": "Specifications, inspector reports, plans",
+        "s": "planned"
+      },
+      {
+        "n": "Insurance",
+        "d": "Policies, claim forms",
+        "s": "planned"
+      },
+      {
+        "n": "Human resources",
+        "d": "Employment contracts, Form 101",
+        "s": "planned"
+      },
+      {
+        "n": "Logistics and import",
+        "d": "Import declarations, bills of lading",
+        "s": "planned"
+      },
+      {
+        "n": "Real estate",
+        "d": "Lease agreements, land registry extracts",
+        "s": "planned"
+      }
+    ],
+    "note": "Don't see your document type? We build it with you, on your real documents."
+  },
+  "deploy": {
+    "title": "Managed service or inside your network",
+    "intro": "The same engine and the same API in two deployments. Start with the managed service and move in-house when you need to.",
+    "saas": {
+      "t": "Managed service",
+      "items": [
+        "Get an API key and start, with no servers to set up",
+        "We maintain the engine, the models and the updates",
+        "Fits a pilot and variable volumes"
+      ]
+    },
+    "onprem": {
+      "t": "Inside your network",
+      "items": [
+        "Documents never leave your network: recognition and models run on your side",
+        "Delivered as containers, with a job queue that scales with load",
+        "Fast mode runs on CPUs only. Higher-accuracy modes use a GPU"
+      ]
+    }
+  },
+  "try": {
+    "title": "Try it with your own document",
+    "intro": "Upload an invoice or a payslip, or start from a sample document. The result shows each field where it sits in the document.",
+    "drop": "Drop an image or PDF here",
+    "or": "or",
+    "browse": "Choose a file",
+    "sample": "Try a sample document",
+    "hint": "PNG, JPG or PDF, up to 5MB and two pages",
+    "type_label": "Document type",
+    "t_invoice": "Invoice / receipt",
+    "t_payslip": "Payslip (alpha)",
+    "analyze": "Analyze document",
+    "privacy": "The document is processed on the product's own servers only, is not stored and is deleted when processing ends. For a trial, prefer sample documents.",
+    "working": "Processing the document. This takes up to a minute.",
+    "file_chosen": "Selected:",
+    "res_title": "Result",
+    "doc_title": "Document",
+    "fields": "Extracted fields",
+    "found": "Found in document",
+    "check": "Check",
+    "missing": "Not found",
+    "reasons": "Why it needs review",
+    "checks": "Checks",
+    "review": "Needs human review",
+    "passed": "All checks passed",
+    "items": "Line items",
+    "desc": "Description",
+    "qty": "Qty",
+    "price": "Price",
+    "line_total": "Total",
+    "show_json": "Show JSON",
+    "hide_json": "Hide JSON",
+    "copy_json": "Copy JSON",
+    "copied": "Copied",
+    "seconds": "Processing time",
+    "seconds_unit": "seconds",
+    "page_note": "Showing page 1 of",
+    "preview_alt": "The uploaded document with the extracted fields marked",
+    "err_type": "This file type is not supported. Choose PNG, JPG or PDF.",
+    "err_size": "The file is larger than 5MB.",
+    "err_413": "The file is too large.",
+    "err_415": "This file type is not supported. Choose PNG, JPG or PDF.",
+    "err_400": "We could not read this file. Try another one.",
+    "err_429": "You reached the trial limit for this hour. Try again later or request a pilot.",
+    "err_503": "Extraction is unavailable right now. Try again in a moment.",
+    "err_404": "The trial is not enabled on this server.",
+    "err_net": "Cannot reach the trial server. Check your connection and try again.",
+    "err_500": "Something went wrong while processing. Try another document.",
+    "reason": {
+      "missing_required": "Required field missing: {f}",
+      "ungrounded": "The value of {f} was not found in the document text",
+      "unparseable": "We could not interpret the value of {f}",
+      "low_confidence": "Uncertain reading of {f}",
+      "validation_failed": "Check failed: {r}"
+    },
+    "rule": {
+      "il_id_checksum": "The number's check digit is not valid",
+      "sum_equals": "The amounts do not add up",
+      "vat_consistency": "VAT does not match the statutory rate",
+      "line_items_sum": "Line items do not add up to the subtotal",
+      "date_range": "Implausible date",
+      "date_order": "Dates are in an illogical order"
+    },
+    "labels": {
+      "invoice": {
+        "document_kind": "Document type",
+        "invoice_number": "Document number",
+        "issue_date": "Issue date",
+        "due_date": "Due date",
+        "supplier_name": "Supplier",
+        "supplier_tax_id": "Supplier tax ID",
+        "customer_name": "Customer",
+        "customer_tax_id": "Customer tax ID",
+        "subtotal": "Subtotal",
+        "vat_amount": "VAT",
+        "total": "Total",
+        "allocation_number": "Allocation number",
+        "document_copy": "Copy / original",
+        "issue_time": "Issue time",
+        "supplier_address": "Supplier address",
+        "customer_number": "Customer number",
+        "customer_address": "Customer address",
+        "customer_phone": "Customer phone",
+        "discount_amount": "Discount",
+        "vat_rate": "VAT rate"
+      },
+      "payslip": {
+        "employee_name": "Employee",
+        "employee_id": "Employee ID",
+        "employer_name": "Employer",
+        "employer_tax_id": "Employer tax ID",
+        "period": "Pay period",
+        "gross_salary": "Gross salary",
+        "income_tax": "Income tax",
+        "national_insurance": "National insurance",
+        "health_tax": "Health tax",
+        "employee_pension": "Employee pension",
+        "total_deductions": "Total deductions",
+        "net_salary": "Net salary",
+        "employer_pension": "Employer pension",
+        "employer_severance": "Employer severance"
+      }
+    },
+    "kinds": {
+      "tax_invoice": "Tax invoice",
+      "tax_invoice_receipt": "Tax invoice receipt",
+      "receipt": "Receipt",
+      "credit_note": "Credit note",
+      "proforma": "Proforma"
+    },
+    "corrected": "Auto-corrected",
+    "corrected_note": "{n} values were corrected automatically because only then do all amounts on the document add up (for example the ₪ sign read as the digit 1). Corrected values are marked with an asterisk.",
+    "st_prepare": "Preparing the document",
+    "st_ocr": "Reading the text",
+    "st_extract": "Extracting fields and checking the math",
+    "st_finish": "Finishing",
+    "eta_sec": "About {n} seconds left",
+    "eta_soon": "Just a moment",
+    "progress_label": "Analysis progress",
+    "payments": "Payment details",
+    "pay_method": "Payment type",
+    "pay_voucher": "Voucher no.",
+    "pay_due": "Due date",
+    "pay_amount": "Amount"
+  },
+  "dev": {
+    "title": "For developers",
+    "text": "A REST API with OpenAPI documentation. Upload a file and get text, structured fields, each field's source and the reasons for human review.",
+    "docs": "API documentation",
+    "code_label": "Example request and response"
+  },
+  "contact": {
+    "title": "Start with a pilot on your own documents",
+    "text": "You send 30 to 50 sample documents, we run them and measure accuracy for every field, and you decide from the numbers.",
+    "steps": [
+      "Send sample documents, after masking personal details if you like",
+      "Receive an accuracy report per field and a list of exceptions",
+      "Decide whether to continue, and in which deployment"
+    ],
+    "cta": "Write to us",
+    "subject": "Pilot request",
+    "body": "Hello, I would like to hear about a pilot. Our document domain: "
+  },
+  "footer": {
+    "rights": "© 2026 Siman. All rights reserved.",
+    "demo": "The trial on this site processes documents in memory and does not store them."
+  }
+}

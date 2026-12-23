@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Siman, data extraction from Hebrew documents</title>
+<meta name="description" content="Read invoices, payslips and other Hebrew documents, extract structured fields and check them against business rules. As a managed service or inside your own network.">
+<meta property="og:title" content="Siman, data extraction from Hebrew documents">
+<meta property="og:description" content="Read invoices, payslips and other Hebrew documents, extract structured fields and check them against business rules. As a managed service or inside your own network.">
+<meta property="og:type" content="website">
+
+<link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-tick" viewBox="0 0 16 16"><path d="M3 8.5l3.2 3.2L13 4.8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-cross" viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+  <symbol id="i-mark" viewBox="0 0 32 32"><rect x="2" y="2" width="28" height="28" rx="6" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M8.5 16.5l5 5L23.5 10.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="#top" aria-label="Siman"><svg class="brand-mark" aria-hidden="true"><use href="#i-mark"/></svg><span>Siman</span></a>
+    <nav aria-label="Main navigation">
+      <a href="#how">How it works</a>
+      <a href="#try">Try it</a>
+      <a href="#solutions">Solutions</a>
+      <a href="#deploy">Deployment</a>
+      <a href="#dev">Developers</a>
+      <a href="#contact">Contact</a>
+    </nav>
+    <div class="top-end">
+      <a class="lang" href="../" hreflang="he" lang="he">עברית</a>
+      <a class="btn btn-solid btn-sm" href="#try">Try a document</a>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+<section class="hero" id="top">
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <h1>Reads Hebrew documents and returns data you can check</h1>
+      <p class="lead">Siman turns invoices, payslips and other documents into structured fields. Every value is marked where it was read and checked against business rules. When something is off, a person gets the document together with the reason.</p>
+      <div class="actions">
+        <a class="btn btn-solid" href="#try">Try a document</a>
+        <a class="btn btn-line" href="#contact">Request a pilot</a>
+      </div>
+    </div>
+
+    <figure class="art" aria-label="Sample invoice with field markings and one exception">
+      <div class="sheet" lang="he" dir="rtl">
+        <div class="sheet-head">
+          <div class="co">
+            <strong>חברת דוגמה בע״מ</strong>
+            <span>רחוב הדוגמה 1, תל אביב</span>
+            <span>ח.פ. <span class="mk">123456782</span><svg class="tick" aria-hidden="true"><use href="#i-tick"/></svg></span>
+          </div>
+          <div class="no">
+            <strong>חשבונית מס מספר <span class="mk">4521</span></strong>
+            <span>תאריך: 12/11/2026</span>
+          </div>
+        </div>
+        <p class="cust">לכבוד: לקוח לדוגמה בע״מ</p>
+        <div class="lines">
+          <div class="lh"><span>תיאור</span><span>כמות</span><span>מחיר</span><span>סה״כ</span></div>
+          <div class="lr"><span>שירותי ייעוץ</span><span>10</span><span>100.00</span><span>1,000.00</span></div>
+        </div>
+        <dl class="sums">
+          <div><dt>סה״כ לפני מע״מ:</dt><dd>1,000.00</dd></div>
+          <div><dt>מע״מ 18%:</dt><dd><span class="mk">180.00</span><svg class="tick" aria-hidden="true"><use href="#i-tick"/></svg></dd></div>
+          <div class="sum-total"><dt>סה״כ לתשלום:</dt><dd><span class="flag">1,280.00</span></dd></div>
+        </dl>
+      </div>
+
+      <div class="card" lang="en" dir="ltr">
+        <p class="card-t">Check result</p>
+        <ul>
+          <li class="ok"><svg aria-hidden="true"><use href="#i-tick"/></svg><span><b>Supplier tax ID</b>Check digit is valid</span></li>
+          <li class="ok"><svg aria-hidden="true"><use href="#i-tick"/></svg><span><b>VAT</b>18% for the invoice date</span></li>
+          <li class="bad"><svg aria-hidden="true"><use href="#i-cross"/></svg><span><b>Total</b>1,000.00 + 180.00 is not 1,280.00</span></li>
+        </ul>
+        <p class="stamp">Needs human review</p>
+      </div>
+      <figcaption>A fictional sample document. This is what an exception looks like: the total does not equal subtotal plus VAT.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="block" aria-labelledby="h-points">
+  <div class="wrap">
+    <h2 id="h-points">What is different</h2>
+    <div class="points"><div class="pt"><h3>Every field has a source</h3><p>Each value links to the line and position in the document it was read from, so a reviewer can verify it at a glance.</p></div><div class="pt"><h3>Business rules built in</h3><p>Totals against subtotal and VAT, the VAT rate for the invoice date, and the check digit of company and ID numbers. A misread digit gets caught here.</p></div><div class="pt"><h3>People only see exceptions</h3><p>A document with a missing field, a value not found in the text or a failed rule is flagged for review, with the exact reason.</p></div><div class="pt"><h3>Hebrew, English and numbers on one line</h3><p>The engine is built for mixed lines and right-to-left reading order, where general-purpose OCR tends to slip.</p></div></div>
+  </div>
+</section>
+
+<section class="block block-tint" id="how" aria-labelledby="h-how">
+  <div class="wrap">
+    <h2 id="h-how">How it works</h2>
+    <ol class="steps"><li><h3>Upload</h3><p>An image or a PDF, through the API or the web interface.</p></li><li><h3>Read</h3><p>Text recognition in Hebrew and English. Hard lines and mixed-script lines are read again by a vision model.</p></li><li><h3>Extract</h3><p>A language model copies each field as written. Fixed code converts it to a number, a date or an identifier.</p></li><li><h3>Verify</h3><p>Every value must appear in the document text and pass the rules for that document type.</p></li><li><h3>Deliver</h3><p>JSON with the values, each field&#x27;s source, the check results and the reasons for human review.</p></li></ol>
+  </div>
+</section>
+
+<section class="block" id="try" aria-labelledby="h-try">
+  <div class="wrap">
+    <h2 id="h-try">Try it with your own document</h2>
+    <p class="intro">Upload an invoice or a payslip, or start from a sample document. The result shows each field where it sits in the document.</p>
+
+    <div class="try" id="demo">
+      <form class="try-form" id="try-form" novalidate>
+        <div class="drop" id="drop" tabindex="0" role="button" aria-describedby="drop-hint">
+          <p class="drop-t">Drop an image or PDF here</p>
+          <p class="drop-or">or</p>
+          <label class="btn btn-line btn-sm" for="file">Choose a file</label>
+          <input id="file" name="file" type="file" accept=".png,.jpg,.jpeg,.pdf,image/png,image/jpeg,application/pdf" class="sr">
+          <p class="drop-hint" id="drop-hint">PNG, JPG or PDF, up to 5MB and two pages</p>
+          <p class="drop-file" id="drop-file" hidden></p>
+        </div>
+        <div class="try-side">
+          <label class="field" for="doc_type"><span>Document type</span>
+            <select id="doc_type" name="doc_type">
+              <option value="invoice">Invoice / receipt</option>
+              <option value="payslip">Payslip (alpha)</option>
+            </select>
+          </label>
+          <button class="btn btn-solid" type="submit" id="analyze" disabled>Analyze document</button>
+          <button class="btn btn-line" type="button" id="sample">Try a sample document</button>
+          <p class="note">The document is processed on the product&#x27;s own servers only, is not stored and is deleted when processing ends. For a trial, prefer sample documents.</p>
+        </div>
+      </form>
+
+      <p class="status" id="status" role="status" aria-live="polite" hidden></p>
+      <div class="progress" id="progress" hidden>
+        <div class="progress-head"><span id="progress-stage"></span><span id="progress-pct">0%</span></div>
+        <div class="progress-track" role="progressbar" id="progress-bar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="progress-fill"></span></div>
+        <p class="progress-eta" id="progress-eta"></p>
+      </div>
+      <p class="error" id="error" role="alert" hidden></p>
+
+      <div class="result" id="result" hidden aria-live="polite">
+        <div class="verdict" id="verdict"></div>
+        <div class="result-grid">
+          <div class="doc-pane">
+            <h3>Document</h3>
+            <div class="doc-frame" id="doc-frame"></div>
+            <p class="note" id="page-note" hidden></p>
+          </div>
+          <div class="data-pane">
+            <h3>Extracted fields</h3>
+            <table class="fields" id="fields"></table>
+            <div id="items-wrap" hidden>
+              <h3>Line items</h3>
+              <div class="scroll"><table class="items" id="items"></table></div>
+            </div>
+            <div id="pay-wrap" hidden>
+              <h3>Payment details</h3>
+              <div class="scroll"><table class="items" id="pay"></table></div>
+            </div>
+            <div id="why-wrap" hidden>
+              <h3>Why it needs review</h3>
+              <ul class="why" id="why"></ul>
+            </div>
+            <div id="checks-wrap" hidden>
+              <h3>Checks</h3>
+              <ul class="why" id="checks"></ul>
+            </div>
+            <div class="json-bar">
+              <button class="btn btn-line btn-sm" type="button" id="json-toggle" aria-expanded="false" aria-controls="json">Show JSON</button>
+              <button class="btn btn-line btn-sm" type="button" id="json-copy">Copy JSON</button>
+              <span class="note" id="secs"></span>
+            </div>
+            <pre class="json" id="json" hidden dir="ltr"></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="block block-tint" id="solutions" aria-labelledby="h-sol">
+  <div class="wrap">
+    <h2 id="h-sol">Solutions by domain</h2>
+    <p class="intro">Each document type is defined as a pack of fields and checks. A new domain is added without changing the engine.</p>
+    <div class="ledger" role="table" aria-label="Solutions by domain">
+      <div class="lg-row lg-head" role="row"><span role="columnheader">Domain</span><span role="columnheader">Document types</span><span role="columnheader">Status</span></div>
+      <div class="lg-row" role="row"><span class="lg-n" role="cell">Accounting</span><span class="lg-d" role="cell">Tax invoices, receipts, credit notes</span><span role="cell"><span class="chip available">Available to try</span></span></div><div class="lg-row" role="row"><span class="lg-n" role="cell">Payroll</span><span class="lg-d" role="cell">Payslips</span><span role="cell"><span class="chip alpha">Alpha</span></span></div><div class="lg-row" role="row"><span class="lg-n" role="cell">Legal</span><span class="lg-d" role="cell">Contracts, powers of attorney, pleadings</span><span role="cell"><span class="chip planned">Planned with design partners</span></span></div><div class="lg-row" role="row"><span class="lg-n" role="cell">Tax</span><span class="lg-d" role="cell">Assessments, withholding certificates, VAT reports</span><span role="cell"><span class="chip planned">Planned with design partners</span></span></div><div class="lg-row" role="row"><span class="lg-n" role="cell">Construction</span><span class="lg-d" role="cell">Permits, bills of quantities, progress invoices</span><span role="cell"><span class="chip planned">Planned with design partners</span></span></div><div class="lg-row" role="row"><span class="lg-n" role="cell">Architecture and engineering</span><span class="lg-d" role="cell">Specifications, inspector reports, plans</span><span role="cell"><span class="chip planned">Planned with design partners</span></span></div><div class="lg-row" role="row"><span class="lg-n" role="cell">Insurance</span><span class="lg-d" role="cell">Policies, claim forms</span><span role="cell"><span class="chip planned">Planned with design partners</span></span></div><div class="lg-row" role="row"><span class="lg-n" role="cell">Human resources</span><span class="lg-d" role="cell">Employment contracts, Form 101</span><span role="cell"><span class="chip planned">Planned with design partners</span></span></div><div class="lg-row" role="row"><span class="lg-n" role="cell">Logistics and import</span><span class="lg-d" role="cell">Import declarations, bills of lading</span><span role="cell"><span class="chip planned">Planned with design partners</span></span></div><div class="lg-row" role="row"><span class="lg-n" role="cell">Real estate</span><span class="lg-d" role="cell">Lease agreements, land registry extracts</span><span role="cell"><span class="chip planned">Planned with design partners</span></span></div>
+    </div>
+    <p class="intro-note">Don&#x27;t see your document type? We build it with you, on your real documents.</p>
+  </div>
+</section>
+
+<section class="block" id="deploy" aria-labelledby="h-dep">
+  <div class="wrap">
+    <h2 id="h-dep">Managed service or inside your network</h2>
+    <p class="intro">The same engine and the same API in two deployments. Start with the managed service and move in-house when you need to.</p>
+    <div class="dep">
+      <div class="dep-col"><h3>Managed service</h3><ul><li>Get an API key and start, with no servers to set up</li><li>We maintain the engine, the models and the updates</li><li>Fits a pilot and variable volumes</li></ul></div>
+      <div class="dep-col"><h3>Inside your network</h3><ul><li>Documents never leave your network: recognition and models run on your side</li><li>Delivered as containers, with a job queue that scales with load</li><li>Fast mode runs on CPUs only. Higher-accuracy modes use a GPU</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section class="block block-tint" id="dev" aria-labelledby="h-dev">
+  <div class="wrap dev">
+    <div>
+      <h2 id="h-dev">For developers</h2>
+      <p class="intro">A REST API with OpenAPI documentation. Upload a file and get text, structured fields, each field&#x27;s source and the reasons for human review.</p>
+      <p class="docs-link" id="docs-link" hidden><a class="btn btn-line btn-sm" id="docs-a" href="#">API documentation</a></p>
+    </div>
+    <figure class="code" dir="ltr">
+      <figcaption>Example request and response</figcaption>
+<pre>curl https://YOUR-HOST/v1/documents \
+  -H "X-API-Key: $KEY" \
+  -F "file=@invoice.png" \
+  -F "doc_type=invoice"
+
+{
+  "extraction": {
+    "values": {
+      "invoice_number": "4521",
+      "issue_date": "2026-11-12",
+      "subtotal": 1000.0,
+      "vat_amount": 180.0,
+      "total": 1180.0
+    },
+    "validation": { "passed": true, "issues": [] },
+    "needs_review": false
+  }
+}</pre>
+    </figure>
+  </div>
+</section>
+
+<section class="contact" id="contact" aria-labelledby="h-con">
+  <div class="wrap contact-in">
+    <div>
+      <h2 id="h-con">Start with a pilot on your own documents</h2>
+      <p class="intro">You send 30 to 50 sample documents, we run them and measure accuracy for every field, and you decide from the numbers.</p>
+      <a class="btn btn-light" id="mail" href="mailto:hello@example.com?subject=Pilot%20request&amp;body=Hello%2C%20I%20would%20like%20to%20hear%20about%20a%20pilot.%20Our%20document%20domain%3A%20">Write to us</a>
+    </div>
+    <ol class="pilot"><li>Send sample documents, after masking personal details if you like</li><li>Receive an accuracy report per field and a list of exceptions</li><li>Decide whether to continue, and in which deployment</li></ol>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <span>© 2026 Siman. All rights reserved.</span>
+    <span>The trial on this site processes documents in memory and does not store them.</span>
+    <a class="lang" href="../" hreflang="he" lang="he">עברית</a>
+  </div>
+</footer>
+
+<script>window.SIMAN_UI={"lang": "en", "base": "../", "try": {"title": "Try it with your own document", "intro": "Upload an invoice or a payslip, or start from a sample document. The result shows each field where it sits in the document.", "drop": "Drop an image or PDF here", "or": "or", "browse": "Choose a file", "sample": "Try a sample document", "hint": "PNG, JPG or PDF, up to 5MB and two pages", "type_label": "Document type", "t_invoice": "Invoice / receipt", "t_payslip": "Payslip (alpha)", "analyze": "Analyze document", "privacy": "The document is processed on the product's own servers only, is not stored and is deleted when processing ends. For a trial, prefer sample documents.", "working": "Processing the document. This takes up to a minute.", "file_chosen": "Selected:", "res_title": "Result", "doc_title": "Document", "fields": "Extracted fields", "found": "Found in document", "check": "Check", "missing": "Not found", "reasons": "Why it needs review", "checks": "Checks", "review": "Needs human review", "passed": "All checks passed", "items": "Line items", "desc": "Description", "qty": "Qty", "price": "Price", "line_total": "Total", "show_json": "Show JSON", "hide_json": "Hide JSON", "copy_json": "Copy JSON", "copied": "Copied", "seconds": "Processing time", "seconds_unit": "seconds", "page_note": "Showing page 1 of", "preview_alt": "The uploaded document with the extracted fields marked", "err_type": "This file type is not supported. Choose PNG, JPG or PDF.", "err_size": "The file is larger than 5MB.", "err_413": "The file is too large.", "err_415": "This file type is not supported. Choose PNG, JPG or PDF.", "err_400": "We could not read this file. Try another one.", "err_429": "You reached the trial limit for this hour. Try again later or request a pilot.", "err_503": "Extraction is unavailable right now. Try again in a moment.", "err_404": "The trial is not enabled on this server.", "err_net": "Cannot reach the trial server. Check your connection and try again.", "err_500": "Something went wrong while processing. Try another document.", "reason": {"missing_required": "Required field missing: {f}", "ungrounded": "The value of {f} was not found in the document text", "unparseable": "We could not interpret the value of {f}", "low_confidence": "Uncertain reading of {f}", "validation_failed": "Check failed: {r}"}, "rule": {"il_id_checksum": "The number's check digit is not valid", "sum_equals": "The amounts do not add up", "vat_consistency": "VAT does not match the statutory rate", "line_items_sum": "Line items do not add up to the subtotal", "date_range": "Implausible date", "date_order": "Dates are in an illogical order"}, "labels": {"invoice": {"document_kind": "Document type", "invoice_number": "Document number", "issue_date": "Issue date", "due_date": "Due date", "supplier_name": "Supplier", "supplier_tax_id": "Supplier tax ID", "customer_name": "Customer", "customer_tax_id": "Customer tax ID", "subtotal": "Subtotal", "vat_amount": "VAT", "total": "Total", "allocation_number": "Allocation number", "document_copy": "Copy / original", "issue_time": "Issue time", "supplier_address": "Supplier address", "customer_number": "Customer number", "customer_address": "Customer address", "customer_phone": "Customer phone", "discount_amount": "Discount", "vat_rate": "VAT rate"}, "payslip": {"employee_name": "Employee", "employee_id": "Employee ID", "employer_name": "Employer", "employer_tax_id": "Employer tax ID", "period": "Pay period", "gross_salary": "Gross salary", "income_tax": "Income tax", "national_insurance": "National insurance", "health_tax": "Health tax", "employee_pension": "Employee pension", "total_deductions": "Total deductions", "net_salary": "Net salary", "employer_pension": "Employer pension", "employer_severance": "Employer severance"}}, "kinds": {"tax_invoice": "Tax invoice", "tax_invoice_receipt": "Tax invoice receipt", "receipt": "Receipt", "credit_note": "Credit note", "proforma": "Proforma"}, "corrected": "Auto-corrected", "corrected_note": "{n} values were corrected automatically because only then do all amounts on the document add up (for example the ₪ sign read as the digit 1). Corrected values are marked with an asterisk.", "st_prepare": "Preparing the document", "st_ocr": "Reading the text", "st_extract": "Extracting fields and checking the math", "st_finish": "Finishing", "eta_sec": "About {n} seconds left", "eta_soon": "Just a moment", "progress_label": "Analysis progress", "payments": "Payment details", "pay_method": "Payment type", "pay_voucher": "Voucher no.", "pay_due": "Due date", "pay_amount": "Amount"}};</script>
+<script src="../config.js"></script>
+<script src="../app.js" defer></script>
+</body>
+</html>
