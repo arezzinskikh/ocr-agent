@@ -220,3 +220,24 @@ def test_a_labelled_total_in_the_text_beats_a_value_the_model_invented():
 def test_a_labelled_invoice_number_is_read_even_if_the_model_missed_it():
     r = run({**GOOD, "invoice_number": None})
     assert r["values"]["invoice_number"] and not [x for x in r["review_reasons"] if x.get("field") == "invoice_number"]
+
+
+# ---- lenient JSON from small local models (raw quotes inside Hebrew abbreviations) ----
+import pytest as _pytest
+from ocr_app.extract import loads_lenient as _loads_lenient
+
+
+@_pytest.mark.parametrize("raw,expected", [
+    ('{"employer": "חברת אלפא בע"מ", "net": "7,512.30", "x": null}',
+     {"employer": 'חברת אלפא בע"מ', "net": "7,512.30", "x": None}),
+    ('```json\n{"a": "ש"ח 100", "b": "c",}\n```', {"a": 'ש"ח 100', "b": "c"}),
+    ('{"a": "plain", "b": ["x", "y"]}', {"a": "plain", "b": ["x", "y"]}),
+    ('{"a": "line1\nline2", "b": "ok"}', {"a": "line1\nline2", "b": "ok"}),
+])
+def test_lenient_json_repairs_common_model_slips(raw, expected):
+    assert _loads_lenient(raw) == expected
+
+
+def test_lenient_json_still_rejects_garbage():
+    with _pytest.raises(ValueError):
+        _loads_lenient('{"a": ')

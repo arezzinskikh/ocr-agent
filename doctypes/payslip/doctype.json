@@ -7,72 +7,112 @@
   "version": 1,
   "description": "תלוש שכר חודשי — מעסיק ועובד, ברוטו, ניכויים, נטו והפרשות.",
   "role": "payroll",
-  "hints": "Payslips are tables; columns may be read in the wrong order by OCR, so be careful to pair each label with the number on its own row. 'שכר ברוטו' is gross, 'סה\"כ ניכויים' is total deductions, 'נטו לתשלום' / 'שכר נטו' is net pay. Employer pension and severance contributions ('הפרשות מעסיק') are not deductions from the employee.",
+  "hints": "Israeli payslip. Gross is printed as 'סה\"כ תשלומים' or 'שכר ברוטו'. Net is 'שכר נטו' / 'נטו לתשלום'. Employer contributions (קופ\"ג/פיצויים/קה\"ל מעסיק) are NOT deductions from the employee.",
   "fields": [
     {
       "name": "employee_name",
       "type": "string",
       "label": "שם העובד",
       "required": true,
-      "description": "Employee full name."
+      "description": "Employee full name, as printed next to the employee id."
     },
     {
       "name": "employee_id",
       "type": "id_il",
       "label": "ת.ז. העובד",
       "required": true,
-      "description": "Employee Israeli id number."
+      "description": "Employee Israeli id number (9 digits)."
+    },
+    {
+      "name": "employee_number",
+      "type": "string",
+      "label": "מספר עובד",
+      "anchor_only": true,
+      "description": "Employee number in the payroll system."
+    },
+    {
+      "name": "start_date",
+      "type": "date",
+      "label": "תחילת עבודה",
+      "anchor_only": true,
+      "description": "Employment start date."
     },
     {
       "name": "employer_name",
       "type": "string",
       "label": "שם המעסיק",
       "required": true,
-      "description": "Employer name."
+      "description": "Employer / company name (under 'שם החברה')."
     },
     {
       "name": "employer_tax_id",
       "type": "id_il",
       "label": "ח.פ. המעסיק",
-      "description": "Employer company number or file number."
+      "anchor_only": true,
+      "description": "Employer company number ('מספר תאגיד' / ח.פ.)."
     },
     {
       "name": "period",
       "type": "period",
       "label": "חודש שכר",
       "required": true,
-      "description": "Pay period (month and year), as printed."
+      "description": "Pay period month and year, as printed in the title ('תלוש משכורת לחודש 11/2026')."
+    },
+    {
+      "name": "work_days",
+      "type": "number",
+      "label": "ימי עבודה",
+      "anchor_only": true,
+      "description": "Paid working days."
+    },
+    {
+      "name": "work_hours",
+      "type": "number",
+      "label": "שעות עבודה",
+      "anchor_only": true,
+      "description": "Paid working hours."
     },
     {
       "name": "gross_salary",
       "type": "money",
       "label": "שכר ברוטו",
       "required": true,
-      "description": "Total gross pay."
+      "description": "Total gross pay: 'שכר ברוטו', 'סה\"כ ברוטו' or 'סה\"כ תשלומים'."
     },
     {
       "name": "income_tax",
       "type": "money",
       "label": "מס הכנסה",
+      "anchor_only": true,
       "description": "Income tax deducted."
     },
     {
       "name": "national_insurance",
       "type": "money",
       "label": "ביטוח לאומי",
+      "anchor_only": true,
       "description": "National insurance deducted."
     },
     {
       "name": "health_tax",
       "type": "money",
       "label": "מס בריאות",
-      "description": "Health tax deducted."
+      "anchor_only": true,
+      "description": "Health tax deducted ('דמי בריאות')."
     },
     {
       "name": "employee_pension",
       "type": "money",
       "label": "פנסיה - עובד",
-      "description": "Employee pension contribution."
+      "anchor_only": true,
+      "description": "Employee pension / provident fund deduction."
+    },
+    {
+      "name": "employee_study_fund",
+      "type": "money",
+      "label": "קרן השתלמות - עובד",
+      "anchor_only": true,
+      "description": "Employee study fund deduction."
     },
     {
       "name": "total_deductions",
@@ -89,20 +129,100 @@
       "description": "Net pay."
     },
     {
+      "name": "net_payable",
+      "type": "money",
+      "label": "נטו לתשלום",
+      "anchor_only": true,
+      "description": "Net amount actually paid ('נטו לתשלום')."
+    },
+    {
       "name": "employer_pension",
       "type": "money",
       "label": "פנסיה - מעסיק",
+      "anchor_only": true,
       "description": "Employer pension contribution."
     },
     {
       "name": "employer_severance",
       "type": "money",
       "label": "פיצויים - מעסיק",
+      "anchor_only": true,
       "description": "Employer severance contribution."
+    },
+    {
+      "name": "employer_study_fund",
+      "type": "money",
+      "label": "קרן השתלמות - מעסיק",
+      "anchor_only": true,
+      "description": "Employer study fund contribution."
+    },
+    {
+      "name": "earnings",
+      "type": "array",
+      "label": "רכיבי שכר",
+      "description": "Pay components",
+      "anchor_only": true,
+      "items": [
+        {
+          "name": "description",
+          "type": "string",
+          "label": "תיאור",
+          "description": "Component name"
+        },
+        {
+          "name": "quantity",
+          "type": "number",
+          "label": "כמות",
+          "description": "Quantity"
+        },
+        {
+          "name": "rate",
+          "type": "number",
+          "label": "תעריף",
+          "description": "Rate"
+        },
+        {
+          "name": "amount",
+          "type": "money",
+          "label": "סכום",
+          "description": "Amount"
+        }
+      ]
+    },
+    {
+      "name": "deductions",
+      "type": "array",
+      "label": "ניכויים",
+      "description": "Deduction rows",
+      "anchor_only": true,
+      "items": [
+        {
+          "name": "description",
+          "type": "string",
+          "label": "תיאור",
+          "description": "Deduction name"
+        },
+        {
+          "name": "kind",
+          "type": "string",
+          "label": "סוג",
+          "description": "income_tax / national_insurance / health_tax / pension / study_fund / other"
+        },
+        {
+          "name": "amount",
+          "type": "money",
+          "label": "סכום",
+          "description": "Amount"
+        }
+      ]
     }
   ],
   "rules": [
-    { "rule": "il_id_checksum", "field": "employee_id", "severity": "error" },
+    {
+      "rule": "il_id_checksum",
+      "field": "employee_id",
+      "severity": "error"
+    },
     {
       "rule": "il_id_checksum",
       "field": "employer_tax_id",
@@ -110,11 +230,30 @@
     },
     {
       "rule": "sum_equals",
-      "terms": ["net_salary", "total_deductions"],
+      "terms": [
+        "net_salary",
+        "total_deductions"
+      ],
       "equals": "gross_salary",
       "tolerance": 1.0,
-      "tolerance_pct": 0.005,
-      "severity": "warning"
+      "severity": "error"
+    },
+    {
+      "rule": "line_items_sum",
+      "items": "earnings",
+      "item_total": "amount",
+      "equals": "gross_salary",
+      "tolerance": 1.0,
+      "severity": "error"
+    },
+    {
+      "rule": "line_items_sum",
+      "items": "deductions",
+      "item_total": "amount",
+      "equals": "total_deductions",
+      "tolerance": 1.0,
+      "severity": "error"
     }
-  ]
+  ],
+  "model_optional": true
 }

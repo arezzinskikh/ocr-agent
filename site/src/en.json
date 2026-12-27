@@ -259,20 +259,27 @@
         "vat_rate": "VAT rate"
       },
       "payslip": {
-        "employee_name": "Employee",
+        "employee_name": "Employee name",
         "employee_id": "Employee ID",
+        "employee_number": "Employee no.",
+        "start_date": "Start date",
         "employer_name": "Employer",
-        "employer_tax_id": "Employer tax ID",
+        "employer_tax_id": "Company no.",
         "period": "Pay period",
-        "gross_salary": "Gross salary",
+        "work_days": "Working days",
+        "work_hours": "Working hours",
+        "gross_salary": "Gross pay",
         "income_tax": "Income tax",
         "national_insurance": "National insurance",
         "health_tax": "Health tax",
         "employee_pension": "Employee pension",
+        "employee_study_fund": "Employee study fund",
         "total_deductions": "Total deductions",
-        "net_salary": "Net salary",
+        "net_salary": "Net pay",
+        "net_payable": "Net payable",
         "employer_pension": "Employer pension",
-        "employer_severance": "Employer severance"
+        "employer_severance": "Employer severance",
+        "employer_study_fund": "Employer study fund"
       }
     },
     "kinds": {
@@ -295,7 +302,41 @@
     "pay_method": "Payment type",
     "pay_voucher": "Voucher no.",
     "pay_due": "Due date",
-    "pay_amount": "Amount"
+    "pay_amount": "Amount",
+    "earnings": "Pay components",
+    "deductions": "Deductions",
+    "col_desc": "Description",
+    "col_qty": "Quantity",
+    "col_rate": "Rate",
+    "col_kind": "Type",
+    "ded_kinds": {
+      "income_tax": "Income tax",
+      "national_insurance": "National insurance",
+      "health_tax": "Health tax",
+      "pension": "Pension",
+      "study_fund": "Study fund",
+      "other": "Other"
+    },
+    "employer_cost": "Employer cost",
+    "col_note": "Note",
+    "cost": {
+      "gross": "Gross salary",
+      "employer_ni": "National insurance, employer share",
+      "employer_ni_note": "Computed from official rates",
+      "employer_pension": "Pension, employer contribution",
+      "employer_severance": "Severance",
+      "employer_study_fund": "Study fund, employer",
+      "study_note": "Owed only if set by agreement or extension order",
+      "total": "Total employer cost",
+      "to_tax_authority": "Remitted to the Tax Authority (income tax withheld)",
+      "tax_note": "Withheld from the employee, not an added cost",
+      "to_ni_institute": "Remitted to National Insurance (employee + employer)",
+      "ni_note": "Employee NI and health tax plus employer share",
+      "to_funds": "Remitted to funds (employee + employer)",
+      "verified": "National insurance rates verified against the NII website on {d} and consistent with the employee deductions on this slip.",
+      "unverified": "The rates could not be confirmed against the employee deductions on this slip (e.g. pensioner, minor, several employers). Estimate only.",
+      "no_rates": "No verified rates for this period, so employer cost was not computed."
+    }
   },
   "dev": {
     "title": "For developers",

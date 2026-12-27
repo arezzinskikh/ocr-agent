@@ -20,7 +20,7 @@ import re
 import time
 import urllib.request
 
-from . import anchors, doctypes, reconcile, validators
+from . import employer_cost, anchors, doctypes, payslip_anchors, reconcile, validators
 from . import normalize as N
 
 OLLAMA_BASE = os.environ.get("OLLAMA_HOST", "http://localhost:11434")
@@ -42,6 +42,10 @@ SYSTEM_PROMPT = (
 
 class ExtractionError(Exception):
     pass
+
+
+class ModelOutputError(ExtractionError):
+    """The model answered, but not with a usable JSON object (as opposed to being unreachable)."""
 
 
 class UnknownDocType(ExtractionError):
@@ -104,7 +108,54 @@ def llm_json(model, system, user, schema, timeout=300):
             "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}]}
     req = urllib.request.Request(OLLAMA, json.dumps(body).encode(), {"Content-Type": "application/json"})
     with urllib.request.urlopen(req, timeout=timeout) as r:
-        return json.loads(json.load(r)["message"]["content"])
+        content = json.load(r)["message"]["content"]
+    try:
+        return loads_lenient(content)
+    except ValueError:
+        if os.environ.get("LLM_DEBUG") == "1":       # opt-in only: the raw answer contains the document's data
+            print(f"[llm_debug] unusable model answer ({len(content)} chars): {content[:600]!r}", flush=True)
+        raise
+
+
+def _repair_json(s):
+    """Small local models sometimes emit Hebrew abbreviations with a raw double quote inside a JSON
+    string (בע"מ, ש"ח) or wrap the object in a code fence. Escape a quote inside a string unless the
+    next non-blank character shows it closes the string, and drop trailing commas."""
+    s = s.strip()
+    if s.startswith("```"):
+        s = s.strip("`").removeprefix("json").strip()
+    out, in_str, i, n = [], False, 0, len(s)
+    while i < n:
+        c = s[i]
+        if in_str:
+            if c == "\\" and i + 1 < n:
+                out.append(s[i:i + 2]); i += 2; continue
+            if c == '"':
+                j = i + 1
+                while j < n and s[j] in " \t\r\n":
+                    j += 1
+                if j >= n or s[j] in ",}]:":
+                    in_str = False
+                    out.append(c)
+                else:
+                    out.append('\\"')
+            elif c == "\n":
+                out.append("\\n")
+            else:
+                out.append(c)
+        else:
+            if c == '"':
+                in_str = True
+            out.append(c)
+        i += 1
+    return re.sub(r",(\s*[}\]])", r"\1", "".join(out))
+
+
+def loads_lenient(text):
+    try:
+        return json.loads(text)
+    except ValueError:
+        return json.loads(_repair_json(text))
 
 
 def _call_llm(llm, model, system, user, schema):
@@ -119,7 +170,7 @@ def _call_llm(llm, model, system, user, schema):
             last = e
         except (OSError, KeyError) as e:
             raise ExtractionError(f"vision/LLM model unavailable: {e}") from e
-    raise ExtractionError(f"model returned invalid JSON: {last}")
+    raise ModelOutputError(f"model returned invalid JSON: {last}")
 
 
 # ---------- parsing + grounding ----------
@@ -235,8 +286,10 @@ def _set(res, new, line, reason):
     return None
 
 
-ANCHOR_WINS = {"invoice_number", "issue_date", "supplier_tax_id"}          # a labelled value beats the model's
-ANCHOR_FILLS = {"supplier_name", "customer_name"}                          # ...these only if the model is empty/ungrounded/padded
+ANCHOR_WINS = {"invoice_number", "issue_date", "supplier_tax_id",          # a labelled value beats the model's
+               "employee_id", "period", "employer_tax_id"}
+ANCHOR_FILLS = {"supplier_name", "customer_name", "employee_name", "employer_name"}   # ...these only if the model is empty/ungrounded/padded
+MONEY_WINS = {"gross_salary", "total_deductions", "net_payable", "net_salary"}        # payslip: the printed total beats the model's
 
 
 def _apply_text_anchors(pack, fields, values, lines, A):
@@ -272,11 +325,10 @@ def _apply_money_anchors(pack, fields, values, M):
     """The labelled line is the evidence for an amount (6,600.00 is printed twice: before and after the discount)."""
     out = []
     by = {f["name"]: f for f in pack["fields"] if f["type"] != "array"}
-    for name in ("subtotal", "vat_amount", "total", "discount_amount", "vat_rate"):
+    for name, (v, raw, line) in M.items():
         f = by.get(name)
-        if f is None or name not in M:
+        if f is None:
             continue
-        v, raw, line = M[name]
         cur = fields[name]
         if f.get("anchor_only") or cur.get("value") is None:
             _set(cur, {"raw": raw, "value": v}, line, "label_in_document")
@@ -284,15 +336,22 @@ def _apply_money_anchors(pack, fields, values, M):
         elif abs((cur.get("value") or 0) - v) < 0.005:
             cur["evidence"] = {"page": line["page"], "line": line["line"], "bbox": line["bbox"], "ocr_conf": line.get("conf")}
             cur["grounded"] = True
+        elif name in MONEY_WINS:
+            c = _set(cur, {"raw": raw, "value": v}, line, "label_in_document")
+            values[name] = v
+            if c:
+                c["field"] = name
+                out.append(c)
     return out
 
 
-def _apply_payments(pack, fields, values, lines):
-    f = next((x for x in pack["fields"] if x["name"] == "payments" and x["type"] == "array"), None)
+def _apply_rows(pack, fields, values, lines, name, found):
+    """Fill an anchor_only array (payments, payslip components, deductions) from rows read by an anchors module."""
+    f = next((x for x in pack["fields"] if x["name"] == name and x["type"] == "array"), None)
     if f is None:
         return []
     rows = []
-    for p in anchors.payments(lines)[:MAX_ROWS]:
+    for p in found[:MAX_ROWS]:
         row = {}
         for sub in f["items"]:
             res = _result(sub, p.get(sub["name"]), lines)
@@ -301,9 +360,66 @@ def _apply_payments(pack, fields, values, lines):
                            evidence={"page": p["line"]["page"], "line": p["line"]["line"], "bbox": p["line"]["bbox"], "ocr_conf": p["line"].get("conf")})
             row[sub["name"]] = res
         rows.append(row)
-    fields["payments"] = rows
-    values["payments"] = [{k: c["value"] for k, c in r.items()} for r in rows]
+    fields[name] = rows
+    values[name] = [{k: c["value"] for k, c in r.items()} for r in rows]
     return []
+
+
+def _fill_deduction_fields(pack, fields, values, lines, rows):
+    """income_tax / national_insurance / health_tax / employee_pension / employee_study_fund come from the
+    deduction row of that kind (a kind printed twice is summed: two pension funds)."""
+    out = []
+    by = {f["name"]: f for f in pack["fields"]}
+    for kind, name in payslip_anchors.KIND_FIELD.items():
+        mine = [r for r in rows if r["kind"] == kind]
+        if not mine or name not in by:
+            continue
+        vals = [N.parse_money(r["amount"]) for r in mine]
+        if any(v is None for v in vals):
+            continue
+        total = round(sum(vals), 2)
+        cur = fields[name]
+        raw = mine[0]["amount"] if len(mine) == 1 else f"{total:,.2f}"
+        c = _set(cur, {"raw": raw, "value": total}, mine[0]["line"], "label_in_document")
+        values[name] = total
+        if c:
+            c["field"] = name
+            out.append(c)
+    return out
+
+
+def _employee_id_is_not_the_employer(fields, values):
+    """A person's id can never be the employer's company number printed on the same slip (a model slip-up)."""
+    e, c = values.get("employee_id"), values.get("employer_tax_id")
+    if e and c and e == c:
+        cur = fields["employee_id"]
+        cur.update(value=None, raw=None, grounded=False, parse_error="same_as_employer_tax_id")
+        values["employee_id"] = None
+        return [{"field": "employee_id", "from": e, "to": None, "reason": "same_as_employer_tax_id"}]
+    return []
+
+
+def _derive_payslip(fields, values):
+    """Arithmetic the printed slip must satisfy: when the label of a total is unreadable but gross - deductions
+    equals another printed amount, that amount is the missing one. Never invents a number."""
+    out = []
+    g, d, n, np_ = (values.get(k) for k in ("gross_salary", "total_deductions", "net_salary", "net_payable"))
+    if g is not None and d is not None and np_ is not None and abs(g - d - np_) <= 1.0:
+        cur = fields["net_salary"]
+        if cur.get("value") is None or abs(cur["value"] - np_) > 1.0:
+            old = cur.get("value")
+            cur.update(raw=fields["net_payable"]["raw"], value=np_, grounded=True, confidence=0.85,
+                       evidence=fields["net_payable"].get("evidence"))
+            cur.pop("parse_error", None)
+            if old is not None:
+                cur["corrected"] = {"from": old, "reason": "equals_net_payable"}
+                out.append({"field": "net_salary", "from": old, "to": np_, "reason": "equals_net_payable"})
+            values["net_salary"] = np_
+    return out
+
+
+def _apply_payments(pack, fields, values, lines):
+    return _apply_rows(pack, fields, values, lines, "payments", anchors.payments(lines))
 
 
 def _title_kind(pack, fields, values, lines):
@@ -345,7 +461,13 @@ def extract(doctype_id, pages, model=None, *, llm=None, today=None):
         raise ExtractionError("document has no text to extract from")
     system, user = build_prompt(pack, doc_text(pages))
     model = model or DEFAULT_MODEL
-    raw = _call_llm(llm or llm_json, model, system, user, build_schema(pack))
+    degraded = False
+    try:
+        raw = _call_llm(llm or llm_json, model, system, user, build_schema(pack))
+    except ModelOutputError:
+        if not pack.get("model_optional"):
+            raise
+        raw, degraded = {}, True      # the printed labels + arithmetic checks carry this pack; the model only adds a second opinion
 
     fields, values = {}, {}
     for f in pack["fields"]:
@@ -359,12 +481,21 @@ def extract(doctype_id, pages, model=None, *, llm=None, today=None):
             fields[f["name"]] = _result(f, raw.get(f["name"]), lines)
             values[f["name"]] = fields[f["name"]]["value"]
 
-    A_money, A_text = anchors.money(lines), anchors.texts(lines)
+    reader = payslip_anchors if pack["id"] == "payslip" else anchors
+    A_money, A_text = reader.money(lines), reader.texts(lines)
     corrections = _apply_text_anchors(pack, fields, values, lines, A_text)
     corrections += reconcile.apply(pack, fields, values, lines, A_money)
     corrections += _title_kind(pack, fields, values, lines)
     corrections += _apply_money_anchors(pack, fields, values, A_money)
-    corrections += _apply_payments(pack, fields, values, lines)
+    if pack["id"] == "payslip":
+        found = payslip_anchors.rows(lines)
+        for name in ("earnings", "deductions"):
+            corrections += _apply_rows(pack, fields, values, lines, name, found[name])
+        corrections += _fill_deduction_fields(pack, fields, values, lines, found["deductions"])
+        corrections += _derive_payslip(fields, values)
+        corrections += _employee_id_is_not_the_employer(fields, values)
+    else:
+        corrections += _apply_payments(pack, fields, values, lines)
     issues = validators.run_rules(pack.get("rules", []), validators.Ctx(values, today))
     bad_fields = {fl for i in issues if i["severity"] == "error" for fl in i["fields"]}
     for name in bad_fields & set(fields):
@@ -393,10 +524,13 @@ def extract(doctype_id, pages, model=None, *, llm=None, today=None):
     reasons += [{"code": "validation_failed", "rule": i["rule"], "fields": i["fields"]}
                 for i in issues if i["severity"] == "error"]
 
+    cost = employer_cost.compute(values) if pack["id"] == "payslip" else None
     return {
         "doc_type": {"id": pack["id"], "name": pack["name"], "version": pack.get("version", 1), "status": pack["status"]},
         "fields": fields, "values": values,
         "validation": {"passed": not any(i["severity"] == "error" for i in issues), "issues": issues},
         "needs_review": bool(reasons), "review_reasons": reasons, "corrections": corrections,
         "model": model, "seconds": round(time.time() - t0, 2),
+        **({"degraded": "model_output_unusable"} if degraded else {}),
+        **({"employer_cost": cost} if cost else {}),
     }

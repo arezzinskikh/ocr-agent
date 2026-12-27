@@ -46,6 +46,8 @@ def _free_port():
 
 
 def _ocr(*a, **k):
+    if "pages" in STATE:
+        return {"filename": "upload.png", "seconds": 0.3, "pages": STATE["pages"]}
     text = STATE.get("text", TEXT)
     lines = [{"text": t, "conf": 92.0, "source": "tesseract", "bbox": [10, i * 40, 500, i * 40 + 30]}
              for i, t in enumerate(text.split("\n"))]
@@ -138,6 +140,7 @@ def browser():
 def page(browser, stack):
     STATE["payload"] = GOOD
     STATE.pop("text", None)
+    STATE.pop("pages", None)
     ctx = browser.new_context(viewport={"width": 1280, "height": 900}, accept_downloads=False)
     pg = ctx.new_page()
     pg.problems = []
@@ -426,3 +429,24 @@ def test_page_wakes_the_model_server_once_on_load(page, stack):
     open_page(page, stack, "/en/")
     page.wait_for_timeout(300)
     assert len(hits) == 1
+
+
+@pytest.mark.parametrize("path,lang", [("/", "he"), ("/en/", "en")])
+def test_payslip_result_shows_fields_components_and_deductions(page, stack, path, lang):
+    STATE["payload"] = {}                                   # the model says nothing: everything comes from the printed labels
+    STATE["pages"] = json.loads((ROOT / "tests" / "fixtures" / "payslip_ocr_lines.json").read_text(encoding="utf8"))
+    open_page(page, stack, path)
+    page.select_option("#doc_type", "payslip")
+    upload(page, "slip.png", SAMPLE.read_bytes(), "image/png")
+    page.locator("#analyze").click()
+    page.locator("#result").wait_for(state="visible", timeout=20000)
+    assert "pass" in page.get_attribute("#verdict", "class")
+    assert page.locator("#earn tbody tr").count() == 4
+    assert page.locator("#ded tbody tr").count() == 5
+    fields = page.locator("#fields").inner_text()
+    assert "15,645" in fields and "11,462" in fields and "4,183" in fields
+    assert "012345674" in fields
+    assert "net_salary" not in fields and "gross_salary" not in fields        # labels are translated, not raw ids
+    cost = page.locator("#cost").inner_text()
+    assert page.locator("#cost-wrap").is_visible() and "951" in cost and "19,946" in cost
+    assert page.problems == []

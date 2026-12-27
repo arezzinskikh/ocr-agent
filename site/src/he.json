@@ -261,18 +261,25 @@
       "payslip": {
         "employee_name": "שם העובד",
         "employee_id": "ת.ז. העובד",
+        "employee_number": "מספר עובד",
+        "start_date": "תחילת עבודה",
         "employer_name": "שם המעסיק",
         "employer_tax_id": "ח.פ. המעסיק",
         "period": "חודש שכר",
+        "work_days": "ימי עבודה",
+        "work_hours": "שעות עבודה",
         "gross_salary": "שכר ברוטו",
         "income_tax": "מס הכנסה",
         "national_insurance": "ביטוח לאומי",
         "health_tax": "מס בריאות",
         "employee_pension": "פנסיה עובד",
+        "employee_study_fund": "קרן השתלמות עובד",
         "total_deductions": "סה״כ ניכויים",
         "net_salary": "שכר נטו",
+        "net_payable": "נטו לתשלום",
         "employer_pension": "פנסיה מעסיק",
-        "employer_severance": "פיצויים מעסיק"
+        "employer_severance": "פיצויים מעסיק",
+        "employer_study_fund": "קרן השתלמות מעסיק"
       }
     },
     "kinds": {
@@ -295,7 +302,41 @@
     "pay_method": "סוג תשלום",
     "pay_voucher": "מספר שובר",
     "pay_due": "תאריך פירעון",
-    "pay_amount": "סכום"
+    "pay_amount": "סכום",
+    "earnings": "רכיבי שכר",
+    "deductions": "ניכויים",
+    "col_desc": "תיאור",
+    "col_qty": "כמות",
+    "col_rate": "תעריף",
+    "col_kind": "סוג",
+    "ded_kinds": {
+      "income_tax": "מס הכנסה",
+      "national_insurance": "ביטוח לאומי",
+      "health_tax": "מס בריאות",
+      "pension": "פנסיה",
+      "study_fund": "קרן השתלמות",
+      "other": "אחר"
+    },
+    "employer_cost": "עלות מעסיק",
+    "col_note": "הערה",
+    "cost": {
+      "gross": "שכר ברוטו",
+      "employer_ni": "ביטוח לאומי – חלק המעסיק",
+      "employer_ni_note": "מחושב לפי תעריפים רשמיים",
+      "employer_pension": "פנסיה – תגמולי מעסיק",
+      "employer_severance": "פיצויים",
+      "employer_study_fund": "קרן השתלמות – מעסיק",
+      "study_note": "חובה רק אם נקבעה בהסכם או בצו הרחבה",
+      "total": "סה\"כ עלות מעסיק",
+      "to_tax_authority": "להעברה לרשות המסים (מס הכנסה שנוכה)",
+      "tax_note": "נוכה מהעובד, אינו עלות נוספת",
+      "to_ni_institute": "להעברה לביטוח לאומי (עובד + מעסיק)",
+      "ni_note": "ביטוח לאומי ומס בריאות של העובד + חלק המעסיק",
+      "to_funds": "להעברה לקופות (עובד + מעסיק)",
+      "verified": "תעריפי ביטוח לאומי אומתו מול אתר המוסד לביטוח לאומי ב-{d} ותואמים לניכויי העובד בתלוש.",
+      "unverified": "לא ניתן היה לאמת את התעריפים מול ניכויי העובד בתלוש (לדוגמה פנסיונר, קטין או ריבוי מעסיקים). הסכום להערכה בלבד.",
+      "no_rates": "אין תעריפים מאומתים לתקופה זו, ולכן לא חושבה עלות מעסיק."
+    }
   },
   "dev": {
     "title": "למפתחים",

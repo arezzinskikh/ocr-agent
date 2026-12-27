@@ -96,6 +96,8 @@ class ExtractionResult(BaseModel):
     corrections: List[Dict[str, Any]] = Field(default_factory=list, description="Values that were changed automatically because only then did the document's own arithmetic add up: [{field, from, to, reason}]. Typical cause: a currency sign read as the digit 1.")
     model: str
     seconds: float
+    degraded: Optional[str] = Field(None, description="Set (e.g. `model_output_unusable`) when the language model's answer could not be used and the result comes from the deterministic readers only.")
+    employer_cost: Optional[Dict[str, Any]] = Field(None, description="Payslips only: what the employee costs the employer. {status: ok|unverified|no_rates_for_period|..., employer_national_insurance, employer_pension, employer_severance, employer_study_fund, remittances, total_employer_cost, rates_check, verified_on, sources}. National insurance is computed from rates/il_payroll.json (dated and sourced); `unverified` means the rates did not match the employee deductions printed on the slip.")
 
 
 class DocTypeSummary(BaseModel):

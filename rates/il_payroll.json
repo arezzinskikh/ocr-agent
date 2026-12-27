@@ -1,0 +1,42 @@
+{
+  "country": "IL",
+  "verified_on": "2026-12-27",
+  "how_to_update": "Edit the entry for the new year (valid_from/valid_to), re-check every number against the cited sources, bump verified_on. The code refuses to compute for a period no entry covers.",
+  "national_insurance": [
+    {
+      "valid_from": "2026-01-01",
+      "valid_to": "2026-12-31",
+      "reduced_ceiling": 7703,
+      "max_income": 51910,
+      "employer": {"reduced": 0.0451, "full": 0.076},
+      "employee_ni": {"reduced": 0.0104, "full": 0.07},
+      "employee_health": {"reduced": 0.0323, "full": 0.0517},
+      "scope": "Israeli resident employee, age 18 to retirement age. Other columns (pensioners, minors, foreign residents, domestic workers) are NOT covered.",
+      "sources": [
+        "https://www.btl.gov.il/Insurance/Rates/Pages/%D7%9C%D7%A2%D7%95%D7%91%D7%93%D7%99%D7%9D%20%D7%A9%D7%9B%D7%99%D7%A8%D7%99%D7%9D.aspx",
+        "https://www.btl.gov.il/English%20Homepage/Insurance/Employers/IsraeliResident/Pages/Ratesofinsurancecontributionsforsalariedworkers.aspx"
+      ],
+      "notes": "The 2025 temporary order that sets these rates runs to the end of 2026 (extendable); the reduced bracket is CPI-indexed each January in 2026-2028."
+    }
+  ],
+  "pension_order": [
+    {
+      "valid_from": "2017-01-01",
+      "valid_to": null,
+      "employee": 0.06,
+      "employer_benefits": 0.065,
+      "employer_severance": 0.06,
+      "base": "regular salary (no overtime, no expense refunds) up to the average wage; above it the employment agreement decides",
+      "sources": ["https://www.kolzchut.org.il/he/%D7%91%D7%99%D7%98%D7%95%D7%97_%D7%A4%D7%A0%D7%A1%D7%99%D7%95%D7%A0%D7%99_%D7%9C%D7%A2%D7%95%D7%91%D7%93%D7%99%D7%9D"],
+      "notes": "Statutory minimum under the general extension order; an employment agreement may give more. Severance is 6% in a comprehensive pension fund, up to 8.33% elsewhere."
+    }
+  ],
+  "average_wage": {
+    "2026": {"value": 13769, "sources": ["https://www.btl.gov.il/English%20Homepage/Mediniyut/GeneralInformation/Pages/AverageWage.aspx"]}
+  },
+  "study_fund": {
+    "mandatory_by_law": false,
+    "note": "A study fund is owed only under the employment agreement, a collective agreement or a sector extension order. 7.5% employer / 2.5% employee is the common arrangement; the tax-exempt employer contribution is up to 7.5% of a salary ceiling.",
+    "tax_exempt_salary_ceiling": {"2026": 15712}
+  }
+}

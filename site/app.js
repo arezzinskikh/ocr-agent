@@ -252,6 +252,44 @@
     }
     show($("pay-wrap"), pays.length > 0);
 
+    // payslip: pay components and deductions
+    function simpleTable(id, wrapId, rows, cols) {
+      var t = $(id); clear(t);
+      if (rows.length) {
+        t.appendChild(el("thead", {}, [el("tr", {}, cols.map(function (c) { return el("th", { scope: "col", text: c[0] }); }))]));
+        var b = el("tbody");
+        rows.forEach(function (r) {
+          b.appendChild(el("tr", {}, cols.map(function (c) { return el("td", { text: r[c[1]] == null ? "" : (c[2] ? c[2](r[c[1]]) : String(r[c[1]])) }); })));
+        });
+        t.appendChild(b);
+      }
+      show($(wrapId), rows.length > 0);
+    }
+    simpleTable("earn", "earn-wrap", ex.values.earnings || [], [[T.col_desc, "description"], [T.col_qty, "quantity"], [T.col_rate, "rate", fmtMoney], [T.pay_amount, "amount", fmtMoney]]);
+    simpleTable("ded", "ded-wrap", ex.values.deductions || [], [[T.col_desc, "description"], [T.col_kind, "kind", function (k) { return (T.ded_kinds || {})[k] || k; }], [T.pay_amount, "amount", fmtMoney]]);
+
+    // payslip: what the employee costs the employer
+    (function () {
+      var c = ex.employer_cost, rows = [], C = T.cost || {};
+      if (c && c.status === "ok" || c && c.status === "unverified") {
+        var add = function (k, v, note) { if (v != null) rows.push({ item: C[k] || k, amount: v, note: note || "" }); };
+        add("gross", ex.values.gross_salary);
+        add("employer_ni", c.employer_national_insurance.amount, C.employer_ni_note);
+        add("employer_pension", c.employer_pension);
+        add("employer_severance", c.employer_severance);
+        add("employer_study_fund", c.employer_study_fund, C.study_note);
+        add("total", c.total_employer_cost);
+        add("to_tax_authority", c.remittances.tax_authority_income_tax_withheld, C.tax_note);
+        add("to_ni_institute", c.remittances.national_insurance_institute, C.ni_note);
+        add("to_funds", c.remittances.pension_and_study_funds);
+      }
+      simpleTable("cost", "cost-wrap", rows, [[T.col_desc, "item"], [T.pay_amount, "amount", fmtMoney], [T.col_note, "note"]]);
+      var note = $("cost-note"); clear(note);
+      if (c && c.status === "unverified") note.textContent = C.unverified;
+      else if (c && c.status === "no_rates_for_period") { note.textContent = C.no_rates; show($("cost-wrap"), true); }
+      else if (c && c.status === "ok") note.textContent = (C.verified || "").replace("{d}", c.verified_on);
+    })();
+
     // reasons + checks
     function ruleText(rule, fieldsOfIssue) {
       var issue = ex.validation.issues.filter(function (i) { return i.rule === rule && (!fieldsOfIssue || i.fields.join() === fieldsOfIssue.join()); })[0];
